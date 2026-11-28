@@ -1,0 +1,7 @@
+.navbar { display: flex; justify-content: space-between; align-items: center;
+  padding: 0.8rem 1.5rem; background: #0b2a4a; }
+.brand { color: #fff; font-weight: 700; text-decoration: none; font-size: 1.2rem; }
+nav a { color: #cfe0f3; margin-left: 1.2rem; text-decoration: none; }
+nav a.active { color: #fff; border-bottom: 2px solid #fff; }
+.content { max-width: 960px; margin: 0 auto; padding: 1.5rem 1rem; min-height: 60vh; }
+.footer { text-align: center; padding: 1rem; color: #667; }
