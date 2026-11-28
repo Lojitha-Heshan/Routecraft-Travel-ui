@@ -1,0 +1,56 @@
+<a routerLink="/packages" class="small">&larr; All packages</a>
+
+@if (loading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+  </div>
+} @else if (notFound()) {
+  <div class="alert alert-warning mt-3">This package is not available.</div>
+} @else if (failed()) {
+  <div class="alert alert-danger mt-3">We could not load this package. Please try again later.</div>
+} @else if (pkg(); as p) {
+  <h1 class="h3 mt-2">{{ p.title }}</h1>
+  <p class="text-secondary">{{ p.durationDays }} day(s)</p>
+
+  <p class="description">{{ p.description }}</p>
+
+  <div class="row g-4 mt-1">
+    <div class="col-md-4">
+      <h2 class="h6">Route</h2>
+      <ol class="ps-3">
+        @for (stop of p.destinations; track $index) {
+          <li>{{ stop }}</li>
+        }
+      </ol>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h6">Included</h2>
+      <ul class="ps-3">
+        @for (item of p.inclusions; track $index) {
+          <li>{{ item }}</li>
+        } @empty {
+          <li class="text-secondary list-unstyled">Not specified</li>
+        }
+      </ul>
+    </div>
+    <div class="col-md-4">
+      <h2 class="h6">Not included</h2>
+      <ul class="ps-3">
+        @for (item of p.exclusions; track $index) {
+          <li>{{ item }}</li>
+        } @empty {
+          <li class="text-secondary list-unstyled">Not specified</li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-body">
+      <p class="fs-5 fw-semibold mb-1">From {{ p.currency }} {{ p.indicativePrice | number: '1.2-2' }}</p>
+      <p class="small text-secondary mb-0">{{ p.priceNote }}</p>
+    </div>
+  </div>
+}
