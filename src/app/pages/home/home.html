@@ -1,5 +1,24 @@
-<section class="hero">
-  <h1>DriveWise Travel</h1>
-  <p>Chauffeur-driven van hire for airport transfers, day hires, tours and events across Sri Lanka.</p>
-  <a routerLink="/packages" class="btn">View tour packages</a>
+<section class="text-center py-5">
+  <h1 class="display-5 fw-bold">Travel Sri Lanka with a trusted driver</h1>
+  <p class="lead text-secondary">
+    Chauffeur-driven van hire for airport transfers, tours and events.
+    Send us your travel plan and we will reply with a quotation.
+  </p>
+  <a routerLink="/packages" class="btn btn-primary btn-lg">View tour packages</a>
+</section>
+
+<section>
+  <h2 class="h4 mb-3">Our services</h2>
+  <div class="row g-3">
+    @for (service of services; track service.title) {
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h3 class="h6 card-title">{{ service.title }}</h3>
+            <p class="card-text text-secondary mb-0">{{ service.description }}</p>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
 </section>
