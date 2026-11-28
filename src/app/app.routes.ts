@@ -1,12 +1,43 @@
 import { Routes } from '@angular/router';
+import { guestGuard, roleGuard } from './core/auth.guards';
+import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
+import { Account } from './pages/account/account';
+import { Forbidden } from './pages/forbidden/forbidden';
 import { Home } from './pages/home/home';
-import { Packages } from './pages/packages/packages';
-import { PackageDetail } from './pages/package-detail/package-detail';
+import { Login } from './pages/login/login';
 import { NotFound } from './pages/not-found/not-found';
+import { PackageDetail } from './pages/package-detail/package-detail';
+import { Packages } from './pages/packages/packages';
+import { Register } from './pages/register/register';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
   { path: 'packages', component: Packages, title: 'Tour packages | Routecraft Travel' },
   { path: 'packages/:id', component: PackageDetail, title: 'Package details | Routecraft Travel' },
+  {
+    path: 'login',
+    component: Login,
+    canActivate: [guestGuard],
+    title: 'Log in | Routecraft Travel',
+  },
+  {
+    path: 'register',
+    component: Register,
+    canActivate: [guestGuard],
+    title: 'Register | Routecraft Travel',
+  },
+  {
+    path: 'account',
+    component: Account,
+    canActivate: [roleGuard('CUSTOMER')],
+    title: 'My account | Routecraft Travel',
+  },
+  {
+    path: 'admin',
+    component: AdminDashboard,
+    canActivate: [roleGuard('ADMIN')],
+    title: 'Admin | Routecraft Travel',
+  },
+  { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },
   { path: '**', component: NotFound, title: 'Page not found | Routecraft Travel' },
 ];

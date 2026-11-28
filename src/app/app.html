@@ -14,15 +14,39 @@
     </button>
 
     <div id="mainMenu" class="collapse navbar-collapse" [class.show]="menuOpen()">
-      <ul class="navbar-nav ms-auto">
+      <ul class="navbar-nav ms-auto align-items-lg-center">
         <li class="nav-item">
           <a class="nav-link" routerLink="/" routerLinkActive="active"
              [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
         </li>
         <li class="nav-item">
-          <a class="nav-link" routerLink="/packages" routerLinkActive="active"
-             (click)="closeMenu()">Packages</a>
+          <a class="nav-link" routerLink="/packages" routerLinkActive="active" (click)="closeMenu()">Packages</a>
         </li>
+
+        @if (auth.isLoggedIn()) {
+          @if (auth.isAdmin()) {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/admin" routerLinkActive="active" (click)="closeMenu()">Admin</a>
+            </li>
+          } @else {
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/account" routerLinkActive="active" (click)="closeMenu()">My account</a>
+            </li>
+          }
+          <li class="nav-item">
+            <span class="navbar-text small mx-lg-2">{{ auth.email() }}</span>
+          </li>
+          <li class="nav-item">
+            <button type="button" class="btn btn-outline-light btn-sm ms-lg-2" (click)="logout()">Log out</button>
+          </li>
+        } @else {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/login" routerLinkActive="active" (click)="closeMenu()">Log in</a>
+          </li>
+          <li class="nav-item">
+            <a class="btn btn-primary btn-sm ms-lg-2" routerLink="/register" (click)="closeMenu()">Register</a>
+          </li>
+        }
       </ul>
     </div>
   </div>
