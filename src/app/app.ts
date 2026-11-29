@@ -14,6 +14,7 @@ export class App {
   protected readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
+  protected readonly year = new Date().getFullYear();
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);

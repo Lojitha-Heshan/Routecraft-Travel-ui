@@ -3,6 +3,7 @@ import { Component, OnInit, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TourPackage } from '../../core/models/tour-package';
 import { TourPackageService } from '../../core/tour-package.service';
+import { SITE } from '../../core/site-info';
 
 @Component({
   selector: 'app-packages',
@@ -16,6 +17,7 @@ export class Packages implements OnInit {
   protected readonly packages = signal<TourPackage[]>([]);
   protected readonly loading = signal(true);
   protected readonly failed = signal(false);
+  protected readonly site = SITE;
 
   ngOnInit(): void {
     this.load();

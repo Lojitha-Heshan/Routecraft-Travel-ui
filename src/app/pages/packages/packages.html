@@ -1,37 +1,60 @@
-<h1 class="h3 mb-1">Tour packages</h1>
-<p class="text-secondary">Prices shown are indicative. We confirm the final price in a quotation.</p>
+<h1 class="page-title">Tour packages</h1>
+<p class="page-lead">Prices are indicative. We confirm the final price in a quotation.</p>
 
-@if (loading()) {
-  <div class="text-center py-5">
-    <div class="spinner-border" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
-  </div>
-} @else if (failed()) {
-  <div class="alert alert-danger d-flex justify-content-between align-items-center">
-    <span>We could not load the packages. Please try again.</span>
-    <button class="btn btn-sm btn-outline-danger" (click)="load()">Try again</button>
-  </div>
-} @else if (packages().length === 0) {
-  <div class="alert alert-info">
-    No packages are published right now. Please check back soon, or contact us for a custom journey.
-  </div>
-} @else {
-  <div class="row g-3">
-    @for (pkg of packages(); track pkg.id) {
-      <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-          <div class="card-body d-flex flex-column">
-            <h2 class="h5 card-title">{{ pkg.title }}</h2>
-            <p class="small text-secondary mb-1">{{ pkg.durationDays }} day(s)</p>
-            <p class="card-text">{{ pkg.destinations.join(' → ') }}</p>
-            <p class="fw-semibold mt-auto mb-2">
-              From {{ pkg.currency }} {{ pkg.indicativePrice | number: '1.2-2' }}
-            </p>
-            <a class="btn btn-outline-primary" [routerLink]="['/packages', pkg.id]">View details</a>
+<div class="mt-4">
+  @if (loading()) {
+    <div class="row g-3" aria-busy="true">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <div class="card h-100">
+            <div class="card-body placeholder-glow">
+              <span class="placeholder col-4 mb-3"></span>
+              <span class="placeholder col-9 mb-2"></span>
+              <span class="placeholder col-7 mb-4"></span>
+              <span class="placeholder col-5"></span>
+            </div>
           </div>
         </div>
-      </div>
-    }
-  </div>
-}
+      }
+    </div>
+  } @else if (failed()) {
+    <div class="empty-state">
+      <p class="mb-3">We could not load the packages. Check your connection and try again.</p>
+      <button class="btn btn-primary" (click)="load()">Try again</button>
+    </div>
+  } @else if (packages().length === 0) {
+    <div class="empty-state">
+      <p class="fw-semibold mb-1">No packages are available right now.</p>
+      <p class="text-secondary mb-0">Call us on {{ site.phone }} and we will plan a route for you.</p>
+    </div>
+  } @else {
+    <div class="row g-3">
+      @for (pkg of packages(); track pkg.id) {
+        <div class="col-12 col-md-6 col-lg-4">
+          <article class="card pkg-card h-100">
+            <div class="card-body d-flex flex-column">
+              <p class="pkg-meta">
+                <i class="bi bi-clock" aria-hidden="true"></i>{{ pkg.durationDays }} {{ pkg.durationDays === 1 ? 'day' : 'days' }}
+              </p>
+              <h2 class="h5">
+                <a class="stretched-link text-decoration-none" [routerLink]="['/packages', pkg.id]">{{ pkg.title }}</a>
+              </h2>
+              <ol class="route my-2">
+                @for (stop of pkg.destinations; track $index) {
+                  <li>{{ stop }}</li>
+                }
+              </ol>
+              <div class="mt-auto pt-3 d-flex justify-content-between align-items-end">
+                <div>
+                  <span class="small text-secondary d-block">From</span>
+                  <span class="price">{{ pkg.currency }} {{ pkg.indicativePrice | number: '1.0-0' }}</span>
+                </div>
+                <span class="small fw-semibold text-primary">View details</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      }
+    </div>
+  }
+</div>

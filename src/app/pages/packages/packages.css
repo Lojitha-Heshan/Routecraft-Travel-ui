@@ -1,0 +1,6 @@
+.pkg-card:hover { border-color: var(--rc-primary); }
+.pkg-card:focus-within {
+  border-color: var(--rc-primary);
+  box-shadow: 0 0 0 3px rgba(14, 90, 107, 0.25);
+}
+.pkg-card :focus-visible { outline: none; }

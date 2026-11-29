@@ -1,3 +1,4 @@
-.description {
-  white-space: pre-line;
-}
+.description { white-space: pre-line; max-width: 42rem; }
+.checklist { list-style: none; padding: 0; margin: 0; }
+.checklist li { display: flex; gap: 0.5rem; margin-bottom: 0.4rem; }
+.summary { position: sticky; top: 5.5rem; }

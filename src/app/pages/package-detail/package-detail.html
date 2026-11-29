@@ -1,56 +1,70 @@
-<a routerLink="/packages" class="small">&larr; All packages</a>
+<a routerLink="/packages" class="back-link"><i class="bi bi-chevron-left" aria-hidden="true"></i>All packages</a>
 
 @if (loading()) {
-  <div class="text-center py-5">
-    <div class="spinner-border" role="status">
-      <span class="visually-hidden">Loading...</span>
-    </div>
+  <div class="mt-3 placeholder-glow" aria-busy="true">
+    <span class="placeholder col-6 mb-3 d-block"></span>
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-10 d-block"></span>
   </div>
 } @else if (notFound()) {
-  <div class="alert alert-warning mt-3">This package is not available.</div>
+  <div class="empty-state mt-3">
+    <p class="fw-semibold mb-1">This package is not available.</p>
+    <a routerLink="/packages">See all packages</a>
+  </div>
 } @else if (failed()) {
-  <div class="alert alert-danger mt-3">We could not load this package. Please try again later.</div>
+  <div class="empty-state mt-3">
+    <p class="mb-0">We could not load this package. Please try again in a moment.</p>
+  </div>
 } @else if (pkg(); as p) {
-  <h1 class="h3 mt-2">{{ p.title }}</h1>
-  <p class="text-secondary">{{ p.durationDays }} day(s)</p>
-
-  <p class="description">{{ p.description }}</p>
-
   <div class="row g-4 mt-1">
-    <div class="col-md-4">
-      <h2 class="h6">Route</h2>
-      <ol class="ps-3">
+    <div class="col-lg-8">
+      <h1 class="page-title">{{ p.title }}</h1>
+      <p class="pkg-meta">
+        <i class="bi bi-clock" aria-hidden="true"></i>{{ p.durationDays }} {{ p.durationDays === 1 ? 'day' : 'days' }}
+        <span class="ms-3"><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ p.destinations.length }} stops</span>
+      </p>
+
+      <p class="description mt-3">{{ p.description }}</p>
+
+      <h2 class="h5 mt-4 mb-3">Route</h2>
+      <ol class="route route-vertical">
         @for (stop of p.destinations; track $index) {
           <li>{{ stop }}</li>
         }
       </ol>
-    </div>
-    <div class="col-md-4">
-      <h2 class="h6">Included</h2>
-      <ul class="ps-3">
-        @for (item of p.inclusions; track $index) {
-          <li>{{ item }}</li>
-        } @empty {
-          <li class="text-secondary list-unstyled">Not specified</li>
-        }
-      </ul>
-    </div>
-    <div class="col-md-4">
-      <h2 class="h6">Not included</h2>
-      <ul class="ps-3">
-        @for (item of p.exclusions; track $index) {
-          <li>{{ item }}</li>
-        } @empty {
-          <li class="text-secondary list-unstyled">Not specified</li>
-        }
-      </ul>
-    </div>
-  </div>
 
-  <div class="card mt-3">
-    <div class="card-body">
-      <p class="fs-5 fw-semibold mb-1">From {{ p.currency }} {{ p.indicativePrice | number: '1.2-2' }}</p>
-      <p class="small text-secondary mb-0">{{ p.priceNote }}</p>
+      <div class="row g-4 mt-1">
+        <div class="col-md-6">
+          <h2 class="h5">Included</h2>
+          <ul class="checklist">
+            @for (item of p.inclusions; track $index) {
+              <li><i class="bi bi-check-lg text-success" aria-hidden="true"></i>{{ item }}</li>
+            } @empty {
+              <li class="text-secondary">Not specified</li>
+            }
+          </ul>
+        </div>
+        <div class="col-md-6">
+          <h2 class="h5">Not included</h2>
+          <ul class="checklist">
+            @for (item of p.exclusions; track $index) {
+              <li><i class="bi bi-x-lg text-secondary" aria-hidden="true"></i>{{ item }}</li>
+            } @empty {
+              <li class="text-secondary">Not specified</li>
+            }
+          </ul>
+        </div>
+      </div>
     </div>
+
+    <aside class="col-lg-4">
+      <div class="card summary">
+        <div class="card-body">
+          <p class="small text-secondary mb-1">Indicative price from</p>
+          <p class="price mb-2">{{ p.currency }} {{ p.indicativePrice | number: '1.0-0' }}</p>
+          <p class="small text-secondary mb-0">{{ p.priceNote }}</p>
+        </div>
+      </div>
+    </aside>
   </div>
 }

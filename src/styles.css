@@ -1,1 +1,174 @@
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/dm-sans/index.css";
 @import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.min.css";
+
+/* ---------- design tokens ---------- */
+:root {
+  --rc-ink: #12262e;
+  --rc-muted: #5b6e75;
+  --rc-primary: #0e5a6b;
+  --rc-primary-dark: #0a4452;
+  --rc-tint: #e3f0f2;
+  --rc-surface: #f4f7f8;
+  --rc-border: #d7e2e5;
+  --rc-amber: #e8a33d;
+  --rc-accent-text: #9a5700;
+
+  --rc-radius-sm: 0.5rem;
+  --rc-radius: 0.75rem;
+  --rc-radius-lg: 1.25rem;
+
+  --rc-font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --rc-font-body: "DM Sans Variable", system-ui, sans-serif;
+
+  /* point Bootstrap at our tokens */
+  --bs-body-font-family: var(--rc-font-body);
+  --bs-body-color: var(--rc-ink);
+  --bs-body-bg: var(--rc-surface);
+  --bs-border-color: var(--rc-border);
+  --bs-primary: #0e5a6b;
+  --bs-primary-rgb: 14, 90, 107;
+  --bs-secondary-rgb: 91, 110, 117;
+  --bs-secondary-color: #5b6e75;
+  --bs-link-color: #0e5a6b;
+  --bs-link-color-rgb: 14, 90, 107;
+  --bs-link-hover-color: #0a4452;
+  --bs-link-hover-color-rgb: 10, 68, 82;
+}
+
+h1, h2, h3, h4, h5, h6,
+.h1, .h2, .h3, .h4, .h5, .h6 {
+  font-family: var(--rc-font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- buttons, forms, cards ---------- */
+.btn {
+  --bs-btn-border-radius: var(--rc-radius-sm);
+  --bs-btn-font-weight: 600;
+}
+.btn-primary {
+  --bs-btn-color: #fff;
+  --bs-btn-bg: var(--rc-primary);
+  --bs-btn-border-color: var(--rc-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rc-primary-dark);
+  --bs-btn-hover-border-color: var(--rc-primary-dark);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rc-primary-dark);
+  --bs-btn-active-border-color: var(--rc-primary-dark);
+  --bs-btn-disabled-bg: var(--rc-primary);
+  --bs-btn-disabled-border-color: var(--rc-primary);
+}
+.btn-outline-primary {
+  --bs-btn-color: var(--rc-primary);
+  --bs-btn-border-color: var(--rc-primary);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--rc-primary);
+  --bs-btn-hover-border-color: var(--rc-primary);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--rc-primary-dark);
+  --bs-btn-active-border-color: var(--rc-primary-dark);
+  --bs-btn-disabled-color: var(--rc-primary);
+  --bs-btn-disabled-border-color: var(--rc-primary);
+}
+
+.form-control, .form-select {
+  border-radius: var(--rc-radius-sm);
+  padding: 0.6rem 0.8rem;
+}
+.form-control:focus, .form-select:focus {
+  border-color: var(--rc-primary);
+  box-shadow: 0 0 0 0.2rem rgba(14, 90, 107, 0.2);
+}
+
+.card {
+  --bs-card-bg: #fff;
+  --bs-card-border-color: var(--rc-border);
+  --bs-card-border-radius: var(--rc-radius);
+}
+
+:focus-visible {
+  outline: 3px solid var(--rc-amber);
+  outline-offset: 2px;
+}
+
+/* ---------- shared pieces ---------- */
+.page-title { font-size: clamp(1.75rem, 3.5vw, 2.4rem); margin-bottom: 0.25rem; }
+.page-lead { color: var(--rc-muted); max-width: 40rem; }
+.back-link { color: var(--rc-muted); text-decoration: none; font-size: 0.95rem; }
+.back-link:hover { color: var(--rc-primary); }
+.pkg-meta { color: var(--rc-muted); font-size: 0.9rem; margin-bottom: 0.25rem; }
+.pkg-meta i { color: var(--rc-primary); margin-right: 0.25rem; }
+.price { font-family: var(--rc-font-display); font-weight: 700; font-size: 1.35rem; color: var(--rc-accent-text); }
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: #fff;
+  border: 1px dashed var(--rc-border);
+  border-radius: var(--rc-radius);
+}
+
+.auth-panel {
+  background: #fff;
+  border: 1px solid var(--rc-border);
+  border-radius: var(--rc-radius);
+  padding: 2rem;
+}
+
+/* route: stops joined by a line (horizontal by default) */
+.route {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  font-size: 0.95rem;
+}
+.route li { display: flex; align-items: center; gap: 0.5rem; }
+.route li::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 2px solid var(--rc-primary);
+  border-radius: 50%;
+  background: #fff;
+}
+.route li:not(:last-child)::after {
+  content: "";
+  width: 1.1rem;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--rc-primary);
+  opacity: 0.35;
+}
+
+/* vertical version (must stay below the rules above) */
+.route-vertical { display: block; }
+.route-vertical li {
+  position: relative;
+  display: block;
+  padding: 0 0 1.1rem 1.7rem;
+}
+.route-vertical li::before { position: absolute; left: 0; top: 0.4rem; }
+.route-vertical li:not(:last-child)::after {
+  position: absolute;
+  left: 6px;
+  top: 1.2rem;
+  width: 2px;
+  height: calc(100% - 0.6rem);
+  opacity: 0.3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

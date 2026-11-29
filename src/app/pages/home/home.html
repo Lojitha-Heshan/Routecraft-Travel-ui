@@ -1,24 +1,96 @@
-<section class="text-center py-5">
-  <h1 class="display-5 fw-bold">Travel Sri Lanka with a trusted driver</h1>
-  <p class="lead text-secondary">
-    Chauffeur-driven van hire for airport transfers, tours and events.
-    Send us your travel plan and we will reply with a quotation.
-  </p>
-  <a routerLink="/packages" class="btn btn-primary btn-lg">View tour packages</a>
+<section class="hero">
+  <div class="row align-items-center g-5">
+    <div class="col-lg-6">
+      <h1 class="hero-title">Roads across Sri Lanka, planned around you.</h1>
+      <p class="hero-lead">
+        Chauffeur-driven van hire for airport transfers, day trips and multi-day tours.
+        Tell us where you are going and we will send you a quotation.
+      </p>
+      <div class="d-flex flex-wrap gap-2">
+        <a routerLink="/packages" class="btn btn-primary btn-lg">Browse tour packages</a>
+        <a routerLink="/register" class="btn btn-outline-primary btn-lg">Create an account</a>
+      </div>
+      <ul class="hero-points list-unstyled">
+        <li><i class="bi bi-person-check" aria-hidden="true"></i>Van and driver included</li>
+        <li><i class="bi bi-receipt" aria-hidden="true"></i>Itemised quotation before you pay</li>
+        <li><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ site.serviceArea }}</li>
+      </ul>
+    </div>
+
+    <div class="col-lg-6">
+      <figure class="route-panel m-0">
+        <svg viewBox="0 0 420 350" role="img"
+             aria-label="Example route from Colombo through Kandy and Nuwara Eliya to Ella">
+          <path class="road"
+                d="M50 300 C100 300 120 240 170 220 C220 200 220 170 250 150 C290 125 320 100 360 70"
+                pathLength="1" fill="none" stroke="#0e5a6b" stroke-width="14"
+                stroke-linecap="round" stroke-linejoin="round" />
+          <path class="road-line"
+                d="M50 300 C100 300 120 240 170 220 C220 200 220 170 250 150 C290 125 320 100 360 70"
+                fill="none" stroke="#ffffff" stroke-width="2" stroke-dasharray="7 9"
+                stroke-linecap="round" />
+
+          <g class="stop stop-1">
+            <circle cx="50" cy="300" r="9" fill="#ffffff" stroke="#0e5a6b" stroke-width="4" />
+            <text class="stop-label" x="50" y="334" text-anchor="middle">Colombo</text>
+          </g>
+          <g class="stop stop-2">
+            <circle cx="170" cy="220" r="9" fill="#ffffff" stroke="#0e5a6b" stroke-width="4" />
+            <text class="stop-label" x="184" y="250">Kandy</text>
+          </g>
+          <g class="stop stop-3">
+            <circle cx="250" cy="150" r="9" fill="#ffffff" stroke="#0e5a6b" stroke-width="4" />
+            <text class="stop-label" x="264" y="180">Nuwara Eliya</text>
+          </g>
+          <g class="stop stop-4">
+            <circle cx="360" cy="70" r="9" fill="#e8a33d" stroke="#0e5a6b" stroke-width="4" />
+            <text class="stop-label" x="374" y="42" text-anchor="end">Ella</text>
+          </g>
+        </svg>
+        <figcaption class="small route-caption">An example three-day hill country route.</figcaption>
+      </figure>
+    </div>
+  </div>
 </section>
 
-<section>
-  <h2 class="h4 mb-3">Our services</h2>
-  <div class="row g-3">
+<section class="home-section">
+  <h2 class="section-title">What we drive for</h2>
+  <p class="section-lead">Pick a ready-made package, or tell us about your own journey.</p>
+  <div class="row g-4">
     @for (service of services; track service.title) {
-      <div class="col-12 col-md-6 col-lg-4">
-        <div class="card h-100">
-          <div class="card-body">
-            <h3 class="h6 card-title">{{ service.title }}</h3>
-            <p class="card-text text-secondary mb-0">{{ service.description }}</p>
-          </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="service">
+          <i class="bi" [class]="service.icon" aria-hidden="true"></i>
+          <h3>{{ service.title }}</h3>
+          <p>{{ service.description }}</p>
         </div>
       </div>
     }
+  </div>
+</section>
+
+<section class="home-section">
+  <h2 class="section-title">How booking works</h2>
+  <ol class="steps">
+    @for (step of steps; track step.title) {
+      <li>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.description }}</p>
+      </li>
+    }
+  </ol>
+</section>
+
+<section class="home-section">
+  <div class="cta-band">
+    <div class="row align-items-center g-3">
+      <div class="col-lg-8">
+        <h2 class="h3 mb-1">Not sure where to start?</h2>
+        <p class="mb-0">Look through our packages, or call us on {{ site.phone }} and we will help plan the route.</p>
+      </div>
+      <div class="col-lg-4 text-lg-end">
+        <a routerLink="/packages" class="btn btn-light btn-lg">See packages</a>
+      </div>
+    </div>
   </div>
 </section>
