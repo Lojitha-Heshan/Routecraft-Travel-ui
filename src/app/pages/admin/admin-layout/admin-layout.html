@@ -1,0 +1,16 @@
+<div class="row g-4">
+  <nav class="col-lg-2" aria-label="Admin sections">
+    <ul class="nav admin-nav flex-nowrap flex-lg-column">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin" routerLinkActive="active"
+           [routerLinkActiveOptions]="{ exact: true }"><i class="bi bi-speedometer2" aria-hidden="true"></i>Dashboard</a>
+      </li>
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/admin/bookings" routerLinkActive="active"><i class="bi bi-journal-text" aria-hidden="true"></i>Bookings</a>
+      </li>
+    </ul>
+  </nav>
+  <div class="col-lg-10">
+    <router-outlet />
+  </div>
+</div>

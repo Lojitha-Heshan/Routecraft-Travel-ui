@@ -1,7 +1,12 @@
 import { Routes } from '@angular/router';
 import { guestGuard, roleGuard } from './core/auth.guards';
-import { AdminDashboard } from './pages/admin-dashboard/admin-dashboard';
 import { Account } from './pages/account/account';
+import { AdminBookingDetail } from './pages/admin/admin-booking-detail/admin-booking-detail';
+import { AdminBookings } from './pages/admin/admin-bookings/admin-bookings';
+import { AdminDashboard } from './pages/admin/admin-dashboard/admin-dashboard';
+import { AdminLayout } from './pages/admin/admin-layout/admin-layout';
+import { BookRequest } from './pages/book-request/book-request';
+import { BookingDetail } from './pages/booking-detail/booking-detail';
 import { Forbidden } from './pages/forbidden/forbidden';
 import { Home } from './pages/home/home';
 import { Login } from './pages/login/login';
@@ -9,8 +14,6 @@ import { NotFound } from './pages/not-found/not-found';
 import { PackageDetail } from './pages/package-detail/package-detail';
 import { Packages } from './pages/packages/packages';
 import { Register } from './pages/register/register';
-import { BookRequest } from './pages/book-request/book-request';
-import { BookingDetail } from './pages/booking-detail/booking-detail';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -29,16 +32,16 @@ export const routes: Routes = [
     title: 'Register | Routecraft Travel',
   },
   {
-    path: 'account',
-    component: Account,
-    canActivate: [roleGuard('CUSTOMER')],
-    title: 'My account | Routecraft Travel',
-  },
-  {
     path: 'book',
     component: BookRequest,
     canActivate: [roleGuard('CUSTOMER')],
     title: 'Request a quote | Routecraft Travel',
+  },
+  {
+    path: 'account',
+    component: Account,
+    canActivate: [roleGuard('CUSTOMER')],
+    title: 'My bookings | Routecraft Travel',
   },
   {
     path: 'account/bookings/:id',
@@ -48,9 +51,13 @@ export const routes: Routes = [
   },
   {
     path: 'admin',
-    component: AdminDashboard,
+    component: AdminLayout,
     canActivate: [roleGuard('ADMIN')],
-    title: 'Admin | Routecraft Travel',
+    children: [
+      { path: '', component: AdminDashboard, title: 'Dashboard | Routecraft Admin' },
+      { path: 'bookings', component: AdminBookings, title: 'Bookings | Routecraft Admin' },
+      { path: 'bookings/:id', component: AdminBookingDetail, title: 'Booking | Routecraft Admin' },
+    ],
   },
   { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },
   { path: '**', component: NotFound, title: 'Page not found | Routecraft Travel' },

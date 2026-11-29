@@ -1,0 +1,11 @@
+.admin-nav { overflow-x: auto; gap: 0.25rem; }
+.admin-nav .nav-link {
+  color: var(--rc-ink);
+  border-radius: var(--rc-radius-sm);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.admin-nav .nav-link:hover { background: var(--rc-tint); }
+.admin-nav .nav-link.active { background: var(--rc-tint); color: var(--rc-primary); font-weight: 600; }

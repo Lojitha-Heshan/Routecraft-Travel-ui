@@ -1,0 +1,28 @@
+.detail-list dt { color: var(--rc-muted); font-weight: 400; }
+.detail-list dd { margin-bottom: 0.6rem; }
+.notes { white-space: pre-line; overflow-wrap: anywhere; }
+.quote-accepted { border-color: #198754; box-shadow: 0 0 0 1px #198754; }
+.quote-table { --bs-table-bg: transparent; }
+.quote-table td, .quote-table th { padding-left: 0; padding-right: 0; }
+.confirm-box {
+  background: var(--rc-tint);
+  border-radius: var(--rc-radius-sm);
+  padding: 1rem;
+}
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: 2px solid var(--rc-border);
+}
+.timeline li { position: relative; padding-bottom: 1rem; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.25rem - 6px);
+  top: 0.35rem;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--rc-primary);
+}

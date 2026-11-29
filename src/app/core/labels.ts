@@ -134,3 +134,50 @@ export function quotationBadge(q: Quotation): string {
       return 'bg-secondary-subtle text-secondary-emphasis';
   }
 }
+export const CHARGE_TYPES: { value: ChargeType; label: string }[] = [
+  { value: 'BASE_HIRE', label: 'Base hire' },
+  { value: 'DISTANCE_CHARGE', label: 'Distance charge' },
+  { value: 'DURATION_CHARGE', label: 'Duration charge' },
+  { value: 'DRIVER_ALLOWANCE', label: 'Driver allowance' },
+  { value: 'WAITING_TIME', label: 'Waiting time' },
+  { value: 'OTHER', label: 'Other' },
+];
+
+export const TRIP_STATUS_LABEL: Record<string, string> = {
+  PLANNED: 'Planned',
+  READY: 'Ready',
+  IN_PROGRESS: 'In progress',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+};
+
+/** Staff-facing wording (the customer-facing versions are above). */
+export function adminQuotationLabel(q: Quotation): string {
+  switch (q.status) {
+    case 'DRAFT':
+      return 'Draft';
+    case 'SENT':
+      return 'Sent, awaiting customer';
+    case 'ACCEPTED':
+      return 'Accepted by customer';
+    case 'DECLINED':
+      return 'Declined by customer';
+    case 'SUPERSEDED':
+      return 'Replaced by a newer version';
+    default:
+      return 'Expired';
+  }
+}
+
+export function adminQuotationBadge(q: Quotation): string {
+  switch (q.status) {
+    case 'SENT':
+      return 'bg-warning-subtle text-warning-emphasis';
+    case 'ACCEPTED':
+      return 'bg-success-subtle text-success-emphasis';
+    case 'DECLINED':
+      return 'bg-danger-subtle text-danger-emphasis';
+    default:
+      return 'bg-secondary-subtle text-secondary-emphasis';
+  }
+}

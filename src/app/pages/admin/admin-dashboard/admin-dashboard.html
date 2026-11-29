@@ -1,0 +1,71 @@
+<h1 class="page-title">Dashboard</h1>
+<p class="page-lead">What needs attention today.</p>
+
+@if (loading()) {
+  <div class="row g-3 mt-1 placeholder-glow" aria-busy="true">
+    @for (n of [1, 2, 3, 4]; track n) {
+      <div class="col-sm-6 col-xl-3"><div class="figure"><span class="placeholder col-4"></span></div></div>
+    }
+  </div>
+} @else if (failed()) {
+  <div class="empty-state mt-3">
+    <p class="mb-3">We could not load the dashboard.</p>
+    <button class="btn btn-primary" (click)="load()">Try again</button>
+  </div>
+} @else if (data(); as d) {
+  <div class="row g-3 mt-1">
+    <div class="col-sm-6 col-xl-3">
+      <div class="figure">
+        <span class="figure-value">{{ d.pendingRequests }}</span>
+        <span class="figure-label">Requests to review</span>
+        <a routerLink="/admin/bookings" [queryParams]="{ filter: 'needs-review' }">Open list</a>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="figure">
+        <span class="figure-value">{{ d.quotationsAwaitingResponse }}</span>
+        <span class="figure-label">Quotations awaiting reply</span>
+        <a routerLink="/admin/bookings" [queryParams]="{ filter: 'quotation-sent' }">Open list</a>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="figure">
+        <span class="figure-value">{{ d.tripsInProgress }}</span>
+        <span class="figure-label">Trips in progress</span>
+      </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+      <div class="figure">
+        <span class="figure-value">{{ d.upcomingTripsNext7Days }}</span>
+        <span class="figure-label">Trips in the next 7 days</span>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="h5 mt-4 mb-3">Upcoming trips</h2>
+  @if (d.upcomingTrips.length === 0) {
+    <div class="empty-state">No trips are scheduled for the next 7 days.</div>
+  } @else {
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr><th>Starts</th><th>Booking</th><th>Pickup</th><th>Van</th><th>Driver</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (t of d.upcomingTrips; track t.tripId) {
+              <tr>
+                <td>{{ t.scheduledStart | date: 'EEE d MMM, h:mm a' }}</td>
+                <td>{{ t.bookingReference }}</td>
+                <td>{{ t.pickupLocation }}</td>
+                <td>{{ t.vehicleRegistrationNo ?? 'Not set' }}</td>
+                <td>{{ t.driverName ?? 'Not assigned' }}</td>
+                <td>{{ tripStatus[t.status] }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}
