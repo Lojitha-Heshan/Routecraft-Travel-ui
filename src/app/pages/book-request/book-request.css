@@ -1,0 +1,10 @@
+fieldset { border: 0; padding: 0; min-width: 0; }
+legend {
+  font-family: var(--rc-font-display);
+  font-weight: 600;
+  font-size: 1.15rem;
+  margin-bottom: 0.75rem;
+  float: none;
+  width: auto;
+}
+.next-steps li { margin-bottom: 0.4rem; }

@@ -1,35 +1,41 @@
-import { HttpClient } from '@angular/common/http';
+import { DatePipe } from '@angular/common';
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { AuthService } from '../../core/auth.service';
+import { RouterLink } from '@angular/router';
+import { BookingService } from '../../core/booking.service';
+import { SERVICE_LABEL } from '../../core/labels';
+import { Booking } from '../../core/models/booking';
+import { StatusBadge } from '../../shared/status-badge';
 
 @Component({
   selector: 'app-account',
-  template: `
-    <h1 class="h3">My account</h1>
-    <p>
-      Signed in as <strong>{{ auth.email() }}</strong>
-    </p>
-    @if (failed()) {
-      <div class="alert alert-danger">We could not load your bookings.</div>
-    } @else if (count() !== null) {
-      <p>
-        You have <strong>{{ count() }}</strong> booking request(s).
-      </p>
-    }
-    <p class="text-secondary">Booking screens are added in step 8.6.</p>
-  `,
+  imports: [RouterLink, DatePipe, StatusBadge],
+  templateUrl: './account.html',
+  styleUrl: './account.css',
 })
 export class Account implements OnInit {
-  protected readonly auth = inject(AuthService);
-  private readonly http = inject(HttpClient);
+  private readonly api = inject(BookingService);
 
-  protected readonly count = signal<number | null>(null);
+  protected readonly serviceLabel = SERVICE_LABEL;
+  protected readonly bookings = signal<Booking[]>([]);
+  protected readonly loading = signal(true);
   protected readonly failed = signal(false);
 
   ngOnInit(): void {
-    this.http.get<unknown[]>('/api/v1/bookings').subscribe({
-      next: (list) => this.count.set(list.length),
-      error: () => this.failed.set(true),
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.api.list().subscribe({
+      next: (list) => {
+        this.bookings.set(list);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.loading.set(false);
+      },
     });
   }
 }

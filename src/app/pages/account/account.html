@@ -1,0 +1,53 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+  <div>
+    <h1 class="page-title">My bookings</h1>
+    <p class="page-lead mb-0">Follow your requests and reply to quotations.</p>
+  </div>
+  <a routerLink="/book" class="btn btn-primary">Request a quote</a>
+</div>
+
+<div class="mt-4">
+  @if (loading()) {
+    <div class="booking-list placeholder-glow" aria-busy="true">
+      @for (n of [1, 2, 3]; track n) {
+        <div class="booking-row">
+          <div class="flex-grow-1">
+            <span class="placeholder col-3 d-block mb-2"></span>
+            <span class="placeholder col-8 d-block"></span>
+          </div>
+        </div>
+      }
+    </div>
+  } @else if (failed()) {
+    <div class="empty-state">
+      <p class="mb-3">We could not load your bookings. Check your connection and try again.</p>
+      <button class="btn btn-primary" (click)="load()">Try again</button>
+    </div>
+  } @else if (bookings().length === 0) {
+    <div class="empty-state">
+      <p class="fw-semibold mb-1">You have not sent a request yet.</p>
+      <p class="text-secondary">Tell us where you want to go and we will send a quotation.</p>
+      <a routerLink="/book" class="btn btn-primary">Request a quote</a>
+    </div>
+  } @else {
+    <ul class="booking-list list-unstyled">
+      @for (b of bookings(); track b.id) {
+        <li>
+          <a class="booking-row" [routerLink]="['/account/bookings', b.id]">
+            <div class="booking-main">
+              <span class="small text-secondary">{{ b.reference }}</span>
+              <span class="booking-title">
+                {{ serviceLabel[b.serviceType] }}: {{ b.pickupLocation }} to {{ b.destinations.join(', ') }}
+              </span>
+              <span class="small text-secondary">
+                <i class="bi bi-calendar3" aria-hidden="true"></i>
+                {{ b.pickupDateTime | date: 'EEE d MMM y, h:mm a' }}
+              </span>
+            </div>
+            <app-status-badge [status]="b.status" />
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>

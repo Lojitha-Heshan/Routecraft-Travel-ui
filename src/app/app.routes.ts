@@ -9,6 +9,8 @@ import { NotFound } from './pages/not-found/not-found';
 import { PackageDetail } from './pages/package-detail/package-detail';
 import { Packages } from './pages/packages/packages';
 import { Register } from './pages/register/register';
+import { BookRequest } from './pages/book-request/book-request';
+import { BookingDetail } from './pages/booking-detail/booking-detail';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -31,6 +33,18 @@ export const routes: Routes = [
     component: Account,
     canActivate: [roleGuard('CUSTOMER')],
     title: 'My account | Routecraft Travel',
+  },
+  {
+    path: 'book',
+    component: BookRequest,
+    canActivate: [roleGuard('CUSTOMER')],
+    title: 'Request a quote | Routecraft Travel',
+  },
+  {
+    path: 'account/bookings/:id',
+    component: BookingDetail,
+    canActivate: [roleGuard('CUSTOMER')],
+    title: 'Booking | Routecraft Travel',
   },
   {
     path: 'admin',

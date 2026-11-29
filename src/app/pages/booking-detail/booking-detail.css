@@ -1,0 +1,22 @@
+.quote-current {
+  border-color: var(--rc-primary);
+  box-shadow: 0 0 0 1px var(--rc-primary);
+}
+.quote-table { --bs-table-bg: transparent; }
+.quote-table td, .quote-table th { padding-left: 0; padding-right: 0; }
+.confirm-box {
+  background: var(--rc-tint);
+  border-radius: var(--rc-radius-sm);
+  padding: 1rem;
+}
+.detail-list dt { color: var(--rc-muted); font-weight: 400; }
+.detail-list dd { margin-bottom: 0.6rem; }
+.notes { white-space: pre-line; overflow-wrap: anywhere; }
+.payment-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid var(--rc-border);
+}
+.payment-list li.voided { color: var(--rc-muted); text-decoration: line-through; }

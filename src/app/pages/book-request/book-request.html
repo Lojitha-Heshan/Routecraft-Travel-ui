@@ -1,0 +1,144 @@
+<h1 class="page-title">Request a quote</h1>
+<p class="page-lead">Tell us about your trip. We check availability and reply with an itemised quotation.</p>
+
+<div class="row g-4 mt-1">
+  <div class="col-lg-8">
+    @if (packageNotice(); as notice) {
+      <div class="alert alert-warning" role="status">{{ notice }}</div>
+    }
+    @if (errors().length > 0) {
+      <div class="alert alert-danger" role="alert">
+        <p class="fw-semibold mb-1">We could not send your request.</p>
+        <ul class="mb-0 ps-3">
+          @for (message of errors(); track $index) {
+            <li>{{ message }}</li>
+          }
+        </ul>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="book-form">
+      <fieldset class="mb-4">
+        <legend>Trip type</legend>
+        <label for="serviceType" class="form-label">What do you need?</label>
+        <select id="serviceType" class="form-select" formControlName="serviceType"
+                [class.is-invalid]="fieldError('serviceType')">
+          <option value="" disabled>Choose a service</option>
+          @for (type of serviceTypes; track type.value) {
+            <option [value]="type.value">{{ type.label }}</option>
+          }
+        </select>
+        <div class="invalid-feedback">{{ fieldError('serviceType') }}</div>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend>When and where</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label for="pickupDateTime" class="form-label">Pickup date and time</label>
+            <input id="pickupDateTime" type="datetime-local" class="form-control"
+                   formControlName="pickupDateTime" [attr.min]="minDateTime"
+                   [class.is-invalid]="fieldError('pickupDateTime')" />
+            <div class="invalid-feedback">{{ fieldError('pickupDateTime') }}</div>
+          </div>
+          <div class="col-md-6">
+            <label for="returnDateTime" class="form-label">Return date and time <span class="text-secondary">(optional)</span></label>
+            <input id="returnDateTime" type="datetime-local" class="form-control"
+                   formControlName="returnDateTime" [attr.min]="minDateTime"
+                   [class.is-invalid]="fieldError('returnDateTime')" />
+            <div class="form-text">For return and multi-day trips.</div>
+            <div class="invalid-feedback">{{ fieldError('returnDateTime') }}</div>
+          </div>
+          <div class="col-12">
+            <label for="pickupLocation" class="form-label">Pickup location</label>
+            <input id="pickupLocation" type="text" class="form-control" formControlName="pickupLocation"
+                   maxlength="200" autocomplete="street-address" placeholder="Hotel, address or airport"
+                   [class.is-invalid]="fieldError('pickupLocation')" />
+            <div class="invalid-feedback">{{ fieldError('pickupLocation') }}</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend>Route</legend>
+        <p class="form-text mt-0">
+          List the places you want to visit, in order.
+          @if (pkg()) {
+            This is the package route. You can change it.
+          }
+        </p>
+        <div formArrayName="destinations">
+          @for (stop of destinations.controls; track stop; let i = $index) {
+            <div class="input-group mb-2">
+              <span class="input-group-text"><i class="bi bi-geo-alt" aria-hidden="true"></i></span>
+              <input type="text" class="form-control" [formControlName]="i" maxlength="150"
+                     placeholder="e.g. Kandy" [attr.aria-label]="'Destination ' + (i + 1)"
+                     [class.is-invalid]="stopsError() && i === 0" />
+              <button type="button" class="btn btn-outline-secondary" (click)="removeStop(i)"
+                      [disabled]="destinations.length === 1"
+                      [attr.aria-label]="'Remove destination ' + (i + 1)">
+                <i class="bi bi-x-lg" aria-hidden="true"></i>
+              </button>
+            </div>
+          }
+        </div>
+        @if (stopsError()) {
+          <div class="text-danger small mb-2">Add at least one destination.</div>
+        }
+        <button type="button" class="btn btn-sm btn-outline-primary" (click)="addStop()"
+                [disabled]="destinations.length >= maxStops">
+          <i class="bi bi-plus-lg" aria-hidden="true"></i> Add a stop
+        </button>
+      </fieldset>
+
+      <fieldset class="mb-4">
+        <legend>Passengers and notes</legend>
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="passengerCount" class="form-label">Passengers</label>
+            <input id="passengerCount" type="number" class="form-control" formControlName="passengerCount"
+                   min="1" max="50" [class.is-invalid]="fieldError('passengerCount')" />
+            <div class="invalid-feedback">{{ fieldError('passengerCount') }}</div>
+          </div>
+          <div class="col-12">
+            <label for="notes" class="form-label">Anything we should know? <span class="text-secondary">(optional)</span></label>
+            <textarea id="notes" class="form-control" rows="3" formControlName="notes" maxlength="1000"
+                      placeholder="Luggage, child seats, special stops..."
+                      [class.is-invalid]="fieldError('notes')"></textarea>
+            <div class="invalid-feedback">{{ fieldError('notes') }}</div>
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting()">
+        @if (submitting()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+        }
+        Send request
+      </button>
+    </form>
+  </div>
+
+  <aside class="col-lg-4">
+    @if (pkg(); as p) {
+      <div class="card mb-3">
+        <div class="card-body">
+          <p class="small text-secondary mb-1">Package</p>
+          <h2 class="h6">{{ p.title }}</h2>
+          <p class="small mb-2">{{ p.durationDays }} {{ p.durationDays === 1 ? 'day' : 'days' }}. Indicative price from {{ p.currency }} {{ p.indicativePrice | number: '1.0-0' }}.</p>
+          <button type="button" class="btn btn-sm btn-link p-0" (click)="removePackage()">Request without this package</button>
+        </div>
+      </div>
+    }
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">What happens next</h2>
+        <ol class="small mb-0 ps-3 next-steps">
+          <li>We review your request and check the van is free.</li>
+          <li>You receive a quotation here, with the price broken down.</li>
+          <li>You accept it, and we confirm your van and driver.</li>
+        </ol>
+      </div>
+    </div>
+  </aside>
+</div>

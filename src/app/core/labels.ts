@@ -1,0 +1,136 @@
+import {
+  BookingStatus,
+  ChargeType,
+  PaymentMethod,
+  PaymentSummaryStatus,
+  PaymentType,
+  Quotation,
+  ServiceType,
+} from './models/booking';
+import { todayIso } from './date-utils';
+
+export const SERVICE_TYPES: { value: ServiceType; label: string }[] = [
+  { value: 'AIRPORT_TRANSFER', label: 'Airport transfer' },
+  { value: 'DAY_HIRE', label: 'Day hire' },
+  { value: 'OUTSTATION', label: 'Outstation trip' },
+  { value: 'MULTI_DAY', label: 'Multi-day trip' },
+  { value: 'EVENT', label: 'Event transport' },
+  { value: 'CUSTOM', label: 'Custom journey' },
+];
+
+export const SERVICE_LABEL: Record<ServiceType, string> = {
+  AIRPORT_TRANSFER: 'Airport transfer',
+  DAY_HIRE: 'Day hire',
+  OUTSTATION: 'Outstation trip',
+  MULTI_DAY: 'Multi-day trip',
+  EVENT: 'Event transport',
+  CUSTOM: 'Custom journey',
+};
+
+export const STATUS_INFO: Record<BookingStatus, { label: string; badge: string; meaning: string }> =
+  {
+    REQUESTED: {
+      label: 'Request received',
+      badge: 'bg-secondary-subtle text-secondary-emphasis',
+      meaning: 'We have your request and will review it soon.',
+    },
+    UNDER_REVIEW: {
+      label: 'Under review',
+      badge: 'bg-info-subtle text-info-emphasis',
+      meaning: 'We are checking availability and preparing your quotation.',
+    },
+    QUOTATION_SENT: {
+      label: 'Quotation ready',
+      badge: 'bg-warning-subtle text-warning-emphasis',
+      meaning: 'Your quotation is ready. Please review it and accept or decline.',
+    },
+    CONFIRMED: {
+      label: 'Confirmed',
+      badge: 'bg-success-subtle text-success-emphasis',
+      meaning: 'Your trip is confirmed.',
+    },
+    IN_PROGRESS: {
+      label: 'In progress',
+      badge: 'bg-primary-subtle text-primary-emphasis',
+      meaning: 'Your trip is under way.',
+    },
+    COMPLETED: {
+      label: 'Completed',
+      badge: 'bg-dark-subtle text-dark-emphasis',
+      meaning: 'This trip is complete. Thank you for travelling with us.',
+    },
+    DECLINED: {
+      label: 'Declined',
+      badge: 'bg-danger-subtle text-danger-emphasis',
+      meaning: 'We could not take this request. You are welcome to send a new one.',
+    },
+    CANCELLED: {
+      label: 'Cancelled',
+      badge: 'bg-secondary-subtle text-secondary-emphasis',
+      meaning: 'This booking was cancelled.',
+    },
+  };
+
+export const CHARGE_LABEL: Record<ChargeType, string> = {
+  BASE_HIRE: 'Base hire',
+  DISTANCE_CHARGE: 'Distance charge',
+  DURATION_CHARGE: 'Duration charge',
+  DRIVER_ALLOWANCE: 'Driver allowance',
+  WAITING_TIME: 'Waiting time',
+  OTHER: 'Other',
+};
+
+export const PAYMENT_TYPE_LABEL: Record<PaymentType, string> = {
+  DEPOSIT: 'Deposit',
+  PARTIAL: 'Partial payment',
+  FINAL: 'Final payment',
+};
+
+export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
+  CASH: 'Cash',
+  BANK_TRANSFER: 'Bank transfer',
+  OTHER: 'Other',
+};
+
+export const PAYMENT_STATUS_LABEL: Record<PaymentSummaryStatus, string> = {
+  UNPAID: 'Unpaid',
+  PARTIALLY_PAID: 'Partly paid',
+  PAID: 'Paid in full',
+};
+
+export function isQuotationExpired(q: Quotation): boolean {
+  return q.validUntil < todayIso();
+}
+
+export function quotationLabel(q: Quotation): string {
+  if (q.status === 'SENT' && isQuotationExpired(q)) return 'Expired';
+  switch (q.status) {
+    case 'SENT':
+      return 'Awaiting your reply';
+    case 'ACCEPTED':
+      return 'Accepted';
+    case 'DECLINED':
+      return 'Declined';
+    case 'SUPERSEDED':
+      return 'Replaced by a newer quotation';
+    case 'EXPIRED':
+      return 'Expired';
+    default:
+      return 'Draft';
+  }
+}
+
+export function quotationBadge(q: Quotation): string {
+  if (q.status === 'SENT' && isQuotationExpired(q))
+    return 'bg-secondary-subtle text-secondary-emphasis';
+  switch (q.status) {
+    case 'SENT':
+      return 'bg-warning-subtle text-warning-emphasis';
+    case 'ACCEPTED':
+      return 'bg-success-subtle text-success-emphasis';
+    case 'DECLINED':
+      return 'bg-danger-subtle text-danger-emphasis';
+    default:
+      return 'bg-secondary-subtle text-secondary-emphasis';
+  }
+}

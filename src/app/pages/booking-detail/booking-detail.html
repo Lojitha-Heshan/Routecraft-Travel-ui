@@ -1,0 +1,215 @@
+<a routerLink="/account" class="back-link"><i class="bi bi-chevron-left" aria-hidden="true"></i>My bookings</a>
+
+@if (loading()) {
+  <div class="mt-3 placeholder-glow" aria-busy="true">
+    <span class="placeholder col-4 mb-3 d-block"></span>
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div>
+} @else if (notFound()) {
+  <div class="empty-state mt-3">
+    <p class="fw-semibold mb-1">We could not find this booking.</p>
+    <a routerLink="/account">Back to my bookings</a>
+  </div>
+} @else if (failed()) {
+  <div class="empty-state mt-3">
+    <p class="mb-0">We could not load this booking. Please try again in a moment.</p>
+  </div>
+} @else if (booking(); as b) {
+  @if (justSubmitted) {
+    <div class="alert alert-success mt-3" role="status">
+      Your request has been sent. Your reference is <strong>{{ b.reference }}</strong>.
+      We will review it and send you a quotation.
+    </div>
+  }
+  @if (notice(); as n) {
+    <div class="alert alert-success mt-3" role="status">{{ n }}</div>
+  }
+
+  <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
+    <h1 class="page-title mb-0">{{ b.reference }}</h1>
+    <app-status-badge [status]="b.status" />
+  </div>
+  <p class="page-lead mt-2">{{ statusInfo[b.status].meaning }}</p>
+
+  <div class="row g-4 mt-1">
+    <div class="col-lg-7">
+      @if (quotations().length > 0) {
+        <h2 class="h5 mb-3">Quotations</h2>
+        @for (q of quotations(); track q.id) {
+          <article class="card quote mb-3" [class.quote-current]="canRespond(q)">
+            <div class="card-body">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <h3 class="h6 mb-0">Quotation {{ q.version }}</h3>
+                  <p class="small text-secondary mb-0">
+                    Issued {{ q.issueDate | date: 'd MMM y' }}. Valid until {{ q.validUntil | date: 'd MMM y' }}.
+                  </p>
+                </div>
+                <span class="badge fw-semibold" [class]="quotationBadge(q)">{{ quotationLabel(q) }}</span>
+              </div>
+
+              <table class="table table-sm quote-table mt-3 mb-2">
+                <tbody>
+                  @for (item of q.items; track $index) {
+                    <tr>
+                      <td>
+                        {{ chargeLabel[item.chargeType] }}
+                        <span class="d-block small text-secondary">{{ item.description }}</span>
+                      </td>
+                      <td class="text-end">{{ item.amount | number: '1.2-2' }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                <tr>
+                  <th>Total ({{ q.currency }})</th>
+                  <th class="text-end price">{{ q.totalAmount | number: '1.2-2' }}</th>
+                </tr>
+                </tfoot>
+              </table>
+
+              <p class="small mb-1"><strong>Payment terms:</strong> {{ q.paymentTerms }}</p>
+              @if (q.notes) {
+                <p class="small mb-0 notes"><strong>Notes:</strong> {{ q.notes }}</p>
+              }
+
+              @if (q.status === 'SENT' && isExpired(q)) {
+                <div class="alert alert-warning small mt-3 mb-0">
+                  This quotation has expired. Call us on {{ site.phone }} and we will send a new one.
+                </div>
+              }
+
+              @if (canRespond(q)) {
+                @if (action()?.id === q.id) {
+                  <div class="confirm-box mt-3" role="group" aria-label="Confirm your answer">
+                    @if (action()?.mode === 'accept') {
+                      <p class="mb-2">
+                        Accept quotation {{ q.version }} for {{ q.currency }} {{ q.totalAmount | number: '1.2-2' }}?
+                        We will then confirm your van and driver.
+                      </p>
+                    } @else {
+                      <label for="declineReason" class="form-label">Tell us why <span class="text-secondary">(optional)</span></label>
+                      <textarea id="declineReason" class="form-control mb-2" rows="2" maxlength="500"
+                                [formControl]="reason"></textarea>
+                    }
+
+                    @if (actionError(); as message) {
+                      <div class="text-danger small mb-2" role="alert">{{ message }}</div>
+                    }
+
+                    <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-primary" [disabled]="acting()" (click)="confirmAction()">
+                        @if (acting()) {
+                          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                        }
+                        {{ action()?.mode === 'accept' ? 'Yes, accept' : 'Decline quotation' }}
+                      </button>
+                      <button type="button" class="btn btn-outline-secondary" [disabled]="acting()" (click)="cancelAction()">Go back</button>
+                    </div>
+                  </div>
+                } @else {
+                  <div class="d-flex flex-wrap gap-2 mt-3">
+                    <button type="button" class="btn btn-primary" (click)="start(q, 'accept')">Accept quotation</button>
+                    <button type="button" class="btn btn-outline-primary" (click)="start(q, 'decline')">Decline</button>
+                  </div>
+                }
+              }
+            </div>
+          </article>
+        }
+      }
+
+      <h2 class="h5 mb-3 mt-4">Trip details</h2>
+      <div class="card">
+        <div class="card-body">
+          <dl class="row mb-0 detail-list">
+            <dt class="col-sm-4">Service</dt>
+            <dd class="col-sm-8">{{ serviceLabel[b.serviceType] }}</dd>
+
+            @if (b.packageTitle) {
+              <dt class="col-sm-4">Package</dt>
+              <dd class="col-sm-8">{{ b.packageTitle }}</dd>
+            }
+
+            <dt class="col-sm-4">Pickup</dt>
+            <dd class="col-sm-8">
+              {{ b.pickupDateTime | date: 'EEE d MMM y, h:mm a' }}<br />
+              {{ b.pickupLocation }}
+            </dd>
+
+            <dt class="col-sm-4">Route</dt>
+            <dd class="col-sm-8">
+              <ol class="route route-vertical mb-0">
+                @for (stop of b.destinations; track $index) {
+                  <li>{{ stop }}</li>
+                }
+              </ol>
+            </dd>
+
+            @if (b.returnDateTime) {
+              <dt class="col-sm-4">Return</dt>
+              <dd class="col-sm-8">{{ b.returnDateTime | date: 'EEE d MMM y, h:mm a' }}</dd>
+            }
+
+            <dt class="col-sm-4">Passengers</dt>
+            <dd class="col-sm-8">{{ b.passengerCount }}</dd>
+
+            @if (b.vehicleRegistrationNo) {
+              <dt class="col-sm-4">Van</dt>
+              <dd class="col-sm-8">{{ b.vehicleRegistrationNo }}</dd>
+            }
+
+            @if (b.notes) {
+              <dt class="col-sm-4">Your notes</dt>
+              <dd class="col-sm-8 notes">{{ b.notes }}</dd>
+            }
+
+            <dt class="col-sm-4">Requested</dt>
+            <dd class="col-sm-8">{{ b.createdAt | date: 'd MMM y, h:mm a' }}</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+
+    <aside class="col-lg-5">
+      @if (payments(); as pay) {
+        <div class="card mb-3">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <h2 class="h6 mb-0">Payments</h2>
+              <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ paymentStatus[pay.paymentStatus] }}</span>
+            </div>
+            <dl class="row mb-2 detail-list">
+              <dt class="col-6">Agreed total</dt>
+              <dd class="col-6 text-end">{{ pay.currency }} {{ pay.agreedTotal | number: '1.2-2' }}</dd>
+              <dt class="col-6">Paid</dt>
+              <dd class="col-6 text-end">{{ pay.currency }} {{ pay.totalPaid | number: '1.2-2' }}</dd>
+              <dt class="col-6">Outstanding</dt>
+              <dd class="col-6 text-end fw-semibold">{{ pay.currency }} {{ pay.outstanding | number: '1.2-2' }}</dd>
+            </dl>
+            @if (pay.payments.length > 0) {
+              <ul class="list-unstyled small mb-0 payment-list">
+                @for (p of pay.payments; track p.id) {
+                  <li [class.voided]="p.status === 'VOIDED'">
+                    <span>{{ p.paidAt | date: 'd MMM y' }}: {{ paymentType[p.paymentType] }} by {{ paymentMethod[p.method].toLowerCase() }}</span>
+                    <span>{{ pay.currency }} {{ p.amount | number: '1.2-2' }}@if (p.status === 'VOIDED') { (cancelled) }</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        </div>
+      }
+
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h6">Need to change or cancel?</h2>
+          <p class="small mb-0">
+            Call us on <a [href]="'tel:' + site.phone">{{ site.phone }}</a> and quote {{ b.reference }}.
+          </p>
+        </div>
+      </div>
+    </aside>
+  </div>
+}
