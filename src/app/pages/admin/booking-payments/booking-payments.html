@@ -1,0 +1,135 @@
+<div class="card">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+      <h2 class="h6 mb-0">Payments</h2>
+      @if (summary(); as s) {
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ statusLabel[s.paymentStatus] }}</span>
+      }
+    </div>
+
+    @if (notice(); as n) {
+      <div class="alert alert-success py-2 small" role="status">{{ n }}</div>
+    }
+
+    @if (loading()) {
+      <div class="placeholder-glow" aria-busy="true"><span class="placeholder col-12 d-block"></span></div>
+    } @else if (failed()) {
+      <p class="small text-secondary mb-0">Payments are not available for this booking yet.</p>
+    } @else if (summary(); as s) {
+      <dl class="row mb-2 detail-list">
+        <dt class="col-6">Agreed total</dt>
+        <dd class="col-6 text-end">{{ s.currency }} {{ s.agreedTotal | number: '1.2-2' }}</dd>
+        <dt class="col-6">Paid</dt>
+        <dd class="col-6 text-end">{{ s.currency }} {{ s.totalPaid | number: '1.2-2' }}</dd>
+        <dt class="col-6 fw-semibold text-body">Outstanding</dt>
+        <dd class="col-6 text-end fw-semibold">{{ s.currency }} {{ s.outstanding | number: '1.2-2' }}</dd>
+      </dl>
+
+      @if (s.outstanding > 0 && !showForm()) {
+        <button type="button" class="btn btn-sm btn-primary" (click)="openForm()">Record a payment</button>
+      } @else if (s.outstanding <= 0) {
+        <p class="small text-success-emphasis mb-0">Paid in full.</p>
+      }
+
+      @if (showForm()) {
+        <form [formGroup]="form" (ngSubmit)="record()" novalidate class="confirm-box mt-3">
+          @if (errors().length > 0) {
+            <div class="alert alert-danger small" role="alert">
+              <ul class="mb-0 ps-3">
+                @for (message of errors(); track $index) {
+                  <li>{{ message }}</li>
+                }
+              </ul>
+            </div>
+          }
+          <div class="row g-2">
+            <div class="col-6">
+              <label for="payType" class="form-label small mb-1">Type</label>
+              <select id="payType" class="form-select" formControlName="paymentType">
+                @for (t of paymentTypes; track t.value) {
+                  <option [value]="t.value">{{ t.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="payMethod" class="form-label small mb-1">Method</label>
+              <select id="payMethod" class="form-select" formControlName="method">
+                @for (m of paymentMethods; track m.value) {
+                  <option [value]="m.value">{{ m.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="payAmount" class="form-label small mb-1">Amount ({{ s.currency }})</label>
+              <input id="payAmount" type="number" class="form-control text-end" formControlName="amount"
+                     min="0.01" step="0.01" placeholder="0.00"
+                     [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid" />
+              <div class="invalid-feedback">Enter an amount above 0.</div>
+            </div>
+            <div class="col-6">
+              <label for="payDate" class="form-label small mb-1">Date paid</label>
+              <input id="payDate" type="date" class="form-control" formControlName="paidAt" [attr.max]="maxDate"
+                     [class.is-invalid]="form.controls.paidAt.touched && form.controls.paidAt.invalid" />
+              <div class="invalid-feedback">Choose today or an earlier date.</div>
+            </div>
+            <div class="col-12">
+              <label for="payRef" class="form-label small mb-1">Reference <span class="text-secondary">(optional)</span></label>
+              <input id="payRef" type="text" class="form-control" formControlName="referenceNo" maxlength="100" placeholder="e.g. bank transfer number" />
+            </div>
+            <div class="col-12">
+              <label for="payNotes" class="form-label small mb-1">Notes <span class="text-secondary">(optional)</span></label>
+              <input id="payNotes" type="text" class="form-control" formControlName="notes" maxlength="500" />
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              @if (busy()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              }
+              Save payment
+            </button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="closeForm()">Cancel</button>
+          </div>
+        </form>
+      }
+
+      @if (s.payments.length > 0) {
+        <ul class="list-unstyled small mt-3 mb-0 payment-list">
+          @for (p of s.payments; track p.id) {
+            <li>
+              <div class="d-flex justify-content-between gap-2" [class.voided]="p.status === 'VOIDED'">
+                <span>
+                  {{ p.paidAt | date: 'd MMM y' }}: {{ typeLabel[p.paymentType] }} by {{ methodLabel[p.method].toLowerCase() }}
+                  @if (p.referenceNo) {
+                    ({{ p.referenceNo }})
+                  }
+                </span>
+                <span class="text-nowrap">{{ s.currency }} {{ p.amount | number: '1.2-2' }}</span>
+              </div>
+
+              @if (p.status === 'VOIDED') {
+                <div class="text-secondary">Voided: {{ p.voidReason }}</div>
+              } @else if (voidId() === p.id) {
+                <div class="confirm-box mt-2" role="group" aria-label="Void payment">
+                  <label for="voidReason" class="form-label mb-1">Why is this payment being voided?</label>
+                  <textarea id="voidReason" class="form-control mb-2" rows="2" maxlength="500" [formControl]="voidReason"
+                            [class.is-invalid]="voidReason.touched && voidReason.invalid"></textarea>
+                  <div class="invalid-feedback">A reason is required.</div>
+                  @if (voidError(); as message) {
+                    <div class="text-danger mb-2" role="alert">{{ message }}</div>
+                  }
+                  <div class="d-flex gap-2">
+                    <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()" (click)="confirmVoid()">Void payment</button>
+                    <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy()" (click)="cancelVoid()">Go back</button>
+                  </div>
+                </div>
+              } @else {
+                <button type="button" class="btn btn-link btn-sm p-0" (click)="startVoid(p.id)">Void</button>
+              }
+            </li>
+          }
+        </ul>
+      }
+    }
+  </div>
+</div>

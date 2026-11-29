@@ -14,6 +14,8 @@ import { NotFound } from './pages/not-found/not-found';
 import { PackageDetail } from './pages/package-detail/package-detail';
 import { Packages } from './pages/packages/packages';
 import { Register } from './pages/register/register';
+import { AdminTripDetail } from './pages/admin/admin-trip-detail/admin-trip-detail';
+import { AdminTrips } from './pages/admin/admin-trips/admin-trips';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -57,6 +59,8 @@ export const routes: Routes = [
       { path: '', component: AdminDashboard, title: 'Dashboard | Routecraft Admin' },
       { path: 'bookings', component: AdminBookings, title: 'Bookings | Routecraft Admin' },
       { path: 'bookings/:id', component: AdminBookingDetail, title: 'Booking | Routecraft Admin' },
+      { path: 'trips', component: AdminTrips, title: 'Trips | Routecraft Admin' },
+      { path: 'trips/:id', component: AdminTripDetail, title: 'Trip | Routecraft Admin' },
     ],
   },
   { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },

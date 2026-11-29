@@ -1,0 +1,8 @@
+.detail-list dt { color: var(--rc-muted); font-weight: 400; }
+.detail-list dd { margin-bottom: 0.6rem; }
+.notes { white-space: pre-line; overflow-wrap: anywhere; }
+.confirm-box {
+  background: var(--rc-tint);
+  border-radius: var(--rc-radius-sm);
+  padding: 1rem;
+}

@@ -205,8 +205,7 @@
                 <div class="text-center"><span class="spinner-border spinner-border-sm" role="status"></span></div>
               } @else if (vehicles().length === 0) {
                 <div class="alert alert-warning small mb-2">
-                  No van is free for this period. Another confirmed booking or scheduled maintenance overlaps, or no van is active.
-                </div>
+                  o van is free for this period. Another confirmed booking or scheduled maintenance overlaps, the van has too few seats, or no van is active.                </div>
                 <button type="button" class="btn btn-outline-secondary" (click)="close()">Go back</button>
               } @else {
                 <label for="vehicle" class="form-label">Van</label>
@@ -242,6 +241,28 @@
           }
         </div>
       </div>
+      @if (trip(); as t) {
+        <div class="card mb-4">
+          <div class="card-body">
+            <h2 class="h6">Trip</h2>
+            <p class="mb-1">Status: <strong>{{ tripStatus[t.status] }}</strong></p>
+            <p class="small mb-2">Driver: {{ t.driverName ?? 'Not assigned' }}</p>
+            <a [routerLink]="['/admin/trips', t.id]" class="btn btn-sm btn-outline-primary">Open trip</a>
+          </div>
+        </div>
+      } @else if (canCreateTrip()) {
+        <div class="card mb-4">
+          <div class="card-body">
+            <h2 class="h6">Trip</h2>
+            <p class="small text-secondary">Create the trip to assign a driver and follow the journey.</p>
+            <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="createTrip()">Create trip</button>
+          </div>
+        </div>
+      }
+
+      @if (paymentsVisible()) {
+        <app-booking-payments [bookingId]="b.id" class="d-block mb-4" />
+      }
 
       <h2 class="h5 mb-3">History</h2>
       <ol class="timeline">

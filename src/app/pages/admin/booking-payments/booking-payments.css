@@ -1,0 +1,9 @@
+.detail-list dt { color: var(--rc-muted); font-weight: 400; }
+.detail-list dd { margin-bottom: 0.4rem; }
+.confirm-box {
+  background: var(--rc-tint);
+  border-radius: var(--rc-radius-sm);
+  padding: 1rem;
+}
+.payment-list li { padding: 0.5rem 0; border-top: 1px solid var(--rc-border); }
+.voided { color: var(--rc-muted); text-decoration: line-through; }

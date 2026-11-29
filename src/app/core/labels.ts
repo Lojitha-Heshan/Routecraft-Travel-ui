@@ -8,6 +8,7 @@ import {
   ServiceType,
 } from './models/booking';
 import { todayIso } from './date-utils';
+import { ExpenseCategory } from './models/admin';
 
 export const SERVICE_TYPES: { value: ServiceType; label: string }[] = [
   { value: 'AIRPORT_TRANSFER', label: 'Airport transfer' },
@@ -180,4 +181,44 @@ export function adminQuotationBadge(q: Quotation): string {
     default:
       return 'bg-secondary-subtle text-secondary-emphasis';
   }
+
 }
+export const TRIP_BADGE: Record<string, string> = {
+  PLANNED: 'bg-secondary-subtle text-secondary-emphasis',
+  READY: 'bg-info-subtle text-info-emphasis',
+  IN_PROGRESS: 'bg-primary-subtle text-primary-emphasis',
+  COMPLETED: 'bg-dark-subtle text-dark-emphasis',
+  CANCELLED: 'bg-danger-subtle text-danger-emphasis',
+};
+
+export const EXPENSE_CATEGORIES: { value: ExpenseCategory; label: string }[] = [
+  { value: 'FUEL', label: 'Fuel' },
+  { value: 'PARKING', label: 'Parking' },
+  { value: 'TOLL', label: 'Toll' },
+  { value: 'MEALS', label: 'Meals' },
+  { value: 'ACCOMMODATION', label: 'Accommodation' },
+  { value: 'REPAIR', label: 'Repair' },
+  { value: 'MISCELLANEOUS', label: 'Miscellaneous' },
+];
+
+export const EXPENSE_LABEL: Record<ExpenseCategory, string> = {
+  FUEL: 'Fuel',
+  PARKING: 'Parking',
+  TOLL: 'Toll',
+  MEALS: 'Meals',
+  ACCOMMODATION: 'Accommodation',
+  REPAIR: 'Repair',
+  MISCELLANEOUS: 'Miscellaneous',
+};
+
+export const PAYMENT_TYPES: { value: PaymentType; label: string }[] = [
+  { value: 'DEPOSIT', label: 'Deposit' },
+  { value: 'PARTIAL', label: 'Partial payment' },
+  { value: 'FINAL', label: 'Final payment' },
+];
+
+export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
+  { value: 'CASH', label: 'Cash' },
+  { value: 'BANK_TRANSFER', label: 'Bank transfer' },
+  { value: 'OTHER', label: 'Other' },
+];

@@ -1,0 +1,3 @@
+.panel-card { border-color: var(--rc-primary); }
+.detail-list dt { color: var(--rc-muted); font-weight: 400; }
+.detail-list dd { margin-bottom: 0.4rem; }

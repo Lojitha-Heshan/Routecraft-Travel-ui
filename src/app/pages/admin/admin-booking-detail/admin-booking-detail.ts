@@ -3,7 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router'; // ← Router ekathu kala
 import { forkJoin } from 'rxjs';
 import { AdminService } from '../../../core/admin.service';
 import { BookingService } from '../../../core/booking.service';
@@ -11,19 +11,29 @@ import {
   CHARGE_LABEL,
   SERVICE_LABEL,
   STATUS_INFO,
+  TRIP_STATUS_LABEL, // ← TRIP_STATUS_LABEL ekathu kala
   adminQuotationBadge,
   adminQuotationLabel,
 } from '../../../core/labels';
-import { StatusHistoryEntry, Vehicle } from '../../../core/models/admin';
+import { StatusHistoryEntry, Trip, Vehicle } from '../../../core/models/admin'; // ← Trip ekathu kala
 import { Booking, BookingStatus, Quotation } from '../../../core/models/booking';
 import { StatusBadge } from '../../../shared/status-badge';
+import { BookingPayments } from '../booking-payments/booking-payments'; // ← aluth line
 import { QuotationBuilder } from '../quotation-builder/quotation-builder';
 
 type Panel = 'decline' | 'cancel' | 'quotation' | 'confirm' | null;
 
 @Component({
   selector: 'app-admin-booking-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule, StatusBadge, QuotationBuilder],
+  imports: [
+    RouterLink,
+    DatePipe,
+    DecimalPipe,
+    ReactiveFormsModule,
+    StatusBadge,
+    QuotationBuilder,
+    BookingPayments,
+  ], // ← BookingPayments ekathu kala
   templateUrl: './admin-booking-detail.html',
   styleUrl: './admin-booking-detail.css',
 })
@@ -31,18 +41,21 @@ export class AdminBookingDetail implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly bookingApi = inject(BookingService);
   private readonly admin = inject(AdminService);
+  private readonly router = inject(Router);
 
   protected readonly serviceLabel = SERVICE_LABEL;
   protected readonly statusInfo = STATUS_INFO;
   protected readonly chargeLabel = CHARGE_LABEL;
   protected readonly quotationLabel = adminQuotationLabel;
   protected readonly quotationBadge = adminQuotationBadge;
+  protected readonly tripStatus = TRIP_STATUS_LABEL;
 
   protected readonly booking = signal<Booking | null>(null);
   protected readonly quotations = signal<Quotation[]>([]);
   protected readonly history = signal<StatusHistoryEntry[]>([]);
   protected readonly vehicles = signal<Vehicle[]>([]);
   protected readonly vehiclesLoaded = signal(false);
+  protected readonly trip = signal<Trip | null>(null);
 
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
@@ -81,8 +94,16 @@ export class AdminBookingDetail implements OnInit {
       ['REQUESTED', 'UNDER_REVIEW', 'QUOTATION_SENT'].includes(this.booking()?.status ?? '') &&
       this.accepted() === null,
   );
+  protected readonly paymentsVisible = computed(() =>
+    // ← 4. aluth (canConfirm yatin)
+    ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(this.booking()?.status ?? ''),
+  );
   protected readonly canConfirm = computed(
     () => this.booking()?.status === 'QUOTATION_SENT' && this.accepted() !== null,
+  );
+  protected readonly canCreateTrip = computed(
+    // ← 5. aluth
+    () => this.booking()?.status === 'CONFIRMED' && this.trip() === null,
   );
 
   protected readonly nextStep = computed(() => {
@@ -263,6 +284,7 @@ export class AdminBookingDetail implements OnInit {
         this.quotations.set(quotations);
         this.history.set(history);
         this.loading.set(false);
+        this.loadTrip(booking);
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {
@@ -272,6 +294,31 @@ export class AdminBookingDetail implements OnInit {
         }
         this.loading.set(false);
       },
+    });
+  }
+  protected createTrip(): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.error.set(null);
+    this.admin.createTrip(this.bookingId).subscribe({
+      next: (trip) => {
+        this.busy.set(false);
+        this.router.navigate(['/admin/trips', trip.id]);
+      },
+      error: (err: HttpErrorResponse) => this.fail(err),
+    });
+  }
+
+  private loadTrip(booking: Booking): void {
+    if (!['CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(booking.status)) {
+      this.trip.set(null);
+      return;
+    }
+    this.admin.trips().subscribe({
+      next: (list) => this.trip.set(list.find((t) => t.bookingId === booking.id) ?? null),
+      error: () => this.trip.set(null),
     });
   }
 }

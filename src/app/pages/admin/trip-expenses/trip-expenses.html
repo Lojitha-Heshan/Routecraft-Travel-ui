@@ -1,0 +1,154 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="h5 mb-0">Expenses</h2>
+  @if (canAdd() && !panel()) {
+    <button type="button" class="btn btn-sm btn-primary" (click)="openAdd()">Add expense</button>
+  }
+</div>
+
+@if (notice(); as n) {
+  <div class="alert alert-success small" role="status">{{ n }}</div>
+}
+
+@if (panel(); as p) {
+  <div class="card panel-card mb-3">
+    <div class="card-body">
+      <h3 class="h6">{{ p.mode === 'add' ? 'New expense' : 'Correct expense' }}</h3>
+
+      @if (errors().length > 0) {
+        <div class="alert alert-danger" role="alert">
+          <ul class="mb-0 ps-3">
+            @for (message of errors(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label for="exCategory" class="form-label">Category</label>
+            <select id="exCategory" class="form-select" formControlName="category">
+              @for (c of categories; track c.value) {
+                <option [value]="c.value">{{ c.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="exAmount" class="form-label">Amount (LKR)</label>
+            <input id="exAmount" type="number" class="form-control text-end" formControlName="amount"
+                   min="0.01" step="0.01" placeholder="0.00"
+                   [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid" />
+            <div class="invalid-feedback">Enter an amount above 0.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="exDate" class="form-label">Date</label>
+            <input id="exDate" type="date" class="form-control" formControlName="expenseDate" [attr.max]="maxDate"
+                   [class.is-invalid]="form.controls.expenseDate.touched && form.controls.expenseDate.invalid" />
+            <div class="invalid-feedback">Choose today or an earlier date.</div>
+          </div>
+          <div class="col-md-8">
+            <label for="exDesc" class="form-label">Description</label>
+            <input id="exDesc" type="text" class="form-control" formControlName="description" maxlength="200"
+                   placeholder="e.g. Diesel, Colombo to Galle"
+                   [class.is-invalid]="form.controls.description.touched && form.controls.description.invalid" />
+            <div class="invalid-feedback">Add a short description.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="exReceipt" class="form-label">Receipt ref <span class="text-secondary">(optional)</span></label>
+            <input id="exReceipt" type="text" class="form-control" formControlName="receiptRef" maxlength="200" />
+          </div>
+          @if (p.mode === 'edit') {
+            <div class="col-12">
+              <label for="exReason" class="form-label">Why is this being corrected?</label>
+              <textarea id="exReason" class="form-control" rows="2" maxlength="500" formControlName="reason"
+                        [class.is-invalid]="form.controls.reason.touched && form.controls.reason.invalid"></textarea>
+              <div class="invalid-feedback">A reason is required. The old values are kept in the audit trail.</div>
+            </div>
+          }
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            @if (busy()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            {{ p.mode === 'add' ? 'Save expense' : 'Save correction' }}
+          </button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="close()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card"><div class="card-body placeholder-glow" aria-busy="true">
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div></div>
+} @else if (failed()) {
+  <div class="empty-state">
+    <p class="mb-3">We could not load the expenses.</p>
+    <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+  </div>
+} @else {
+  @if (expenses().length === 0) {
+    <div class="empty-state">No expenses recorded yet.</div>
+  } @else {
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr><th>Date</th><th>Category</th><th>Description</th><th class="text-end">Amount</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (e of expenses(); track e.id) {
+              <tr>
+                <td class="text-nowrap">{{ e.expenseDate | date: 'd MMM y' }}</td>
+                <td>{{ categoryLabel[e.category] }}</td>
+                <td>
+                  {{ e.description }}
+                  @if (e.receiptRef) {
+                    <span class="d-block small text-secondary">Receipt {{ e.receiptRef }}</span>
+                  }
+                </td>
+                <td class="text-end">{{ e.amount | number: '1.2-2' }}</td>
+                <td class="text-end">
+                  <button type="button" class="btn btn-link btn-sm p-0" (click)="openEdit(e)">Correct</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (profit(); as pr) {
+    <div class="card mt-3">
+      <div class="card-body">
+        <h3 class="h6">Estimated profit</h3>
+        <dl class="row mb-2 detail-list">
+          <dt class="col-7">Agreed revenue</dt>
+          <dd class="col-5 text-end">{{ pr.currency }} {{ pr.revenue | number: '1.2-2' }}</dd>
+          <dt class="col-7">Collected so far</dt>
+          <dd class="col-5 text-end">{{ pr.currency }} {{ pr.collected | number: '1.2-2' }}</dd>
+          <dt class="col-7">Recorded expenses</dt>
+          <dd class="col-5 text-end">{{ pr.currency }} {{ pr.totalExpenses | number: '1.2-2' }}</dd>
+          <dt class="col-7 fw-semibold text-body">Estimated profit</dt>
+          <dd class="col-5 text-end fw-semibold" [class.text-danger]="pr.estimatedProfit < 0">
+            {{ pr.currency }} {{ pr.estimatedProfit | number: '1.2-2' }}
+          </dd>
+        </dl>
+        @if (categoryRows().length > 0) {
+          <ul class="list-unstyled small mb-2">
+            @for (row of categoryRows(); track row.label) {
+              <li class="d-flex justify-content-between"><span>{{ row.label }}</span><span>{{ row.amount | number: '1.2-2' }}</span></li>
+            }
+          </ul>
+        }
+        <p class="small text-secondary mb-0">{{ pr.note }}</p>
+      </div>
+    </div>
+  }
+}
