@@ -261,7 +261,7 @@
       }
 
       @if (paymentsVisible()) {
-        <app-booking-payments [bookingId]="b.id" class="d-block mb-4" />
+        <app-booking-payments [bookingId]="b.id" [canRecord]="b.status !== 'CANCELLED'" class="d-block mb-4" />
       }
 
       <h2 class="h5 mb-3">History</h2>

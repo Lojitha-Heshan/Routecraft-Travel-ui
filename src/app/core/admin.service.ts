@@ -15,6 +15,7 @@ import {
   TripProfit,
   TripStatus,
   Vehicle,
+  Outstanding,
 } from './models/admin';
 import { Booking, BookingStatus, Quotation } from './models/booking';
 
@@ -101,6 +102,9 @@ export class AdminService {
   paymentSummary(bookingId: number): Observable<AdminPaymentSummary> {
     return this.http.get<AdminPaymentSummary>(`/api/v1/bookings/${bookingId}/payments`);
   }
+  outstanding(): Observable<Outstanding> {
+    return this.http.get<Outstanding>('/api/v1/payments/outstanding');
+  }
 
   recordPayment(bookingId: number, payload: PaymentPayload) {
     return this.http.post(`/api/v1/bookings/${bookingId}/payments`, payload);
@@ -110,3 +114,4 @@ export class AdminService {
     return this.http.patch(`/api/v1/payments/${paymentId}/void`, { reason });
   }
 }
+

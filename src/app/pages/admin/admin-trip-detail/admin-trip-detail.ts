@@ -1,18 +1,18 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/admin.service';
 import { TRIP_BADGE, TRIP_STATUS_LABEL } from '../../../core/labels';
-import { Driver, Trip, TripStatus } from '../../../core/models/admin';
+import { AdminPaymentSummary, Driver, Trip, TripStatus } from '../../../core/models/admin';
 import { TripExpenses } from '../trip-expenses/trip-expenses';
 
 type Panel = 'start' | 'complete' | null;
 
 @Component({
   selector: 'app-admin-trip-detail',
-  imports: [RouterLink, DatePipe, ReactiveFormsModule, TripExpenses],
+  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule, TripExpenses],
   templateUrl: './admin-trip-detail.html',
   styleUrl: './admin-trip-detail.css',
 })
@@ -28,6 +28,10 @@ export class AdminTripDetail implements OnInit {
   protected readonly loading = signal(true);
   protected readonly notFound = signal(false);
   protected readonly failed = signal(false);
+
+  protected readonly payments = signal<AdminPaymentSummary | null>(null);
+  protected readonly acknowledge = new FormControl(false, { nonNullable: true });
+  protected readonly owes = computed(() => (this.payments()?.outstanding ?? 0) > 0);
 
   protected readonly panel = signal<Panel>(null);
   protected readonly busy = signal(false);
@@ -101,6 +105,7 @@ export class AdminTripDetail implements OnInit {
   protected open(panel: 'start' | 'complete'): void {
     this.error.set(null);
     this.notes.reset('');
+    this.acknowledge.setValue(false);
     this.panel.set(panel);
   }
 
@@ -119,6 +124,12 @@ export class AdminTripDetail implements OnInit {
     } else if (panel === 'complete') {
       if (this.notes.invalid) {
         this.notes.markAsTouched();
+        return;
+      }
+      if (this.owes() && !this.acknowledge.value) {
+        this.error.set(
+          'Tick the box to confirm you want to complete the trip while a balance is unpaid.',
+        );
         return;
       }
       this.runStatus('COMPLETED', this.notes.value.trim() || null, 'The trip is complete.');
@@ -163,6 +174,7 @@ export class AdminTripDetail implements OnInit {
         this.trip.set(trip);
         this.driverId.setValue(trip.driverId);
         this.loading.set(false);
+        this.loadPayments(trip);
         if (this.canAssign() && !this.driversLoaded) {
           this.loadDrivers();
         }
@@ -183,6 +195,17 @@ export class AdminTripDetail implements OnInit {
     this.admin.drivers().subscribe({
       next: (list) => this.drivers.set(list.filter((d) => d.active)),
       error: () => this.drivers.set([]),
+    });
+  }
+
+  private loadPayments(trip: Trip): void {
+    if (!['READY', 'IN_PROGRESS', 'COMPLETED'].includes(trip.status)) {
+      this.payments.set(null);
+      return;
+    }
+    this.admin.paymentSummary(trip.bookingId).subscribe({
+      next: (s) => this.payments.set(s),
+      error: () => this.payments.set(null),
     });
   }
 }

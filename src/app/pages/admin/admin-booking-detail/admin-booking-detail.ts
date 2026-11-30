@@ -94,10 +94,13 @@ export class AdminBookingDetail implements OnInit {
       ['REQUESTED', 'UNDER_REVIEW', 'QUOTATION_SENT'].includes(this.booking()?.status ?? '') &&
       this.accepted() === null,
   );
-  protected readonly paymentsVisible = computed(() =>
-    // ← 4. aluth (canConfirm yatin)
-    ['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(this.booking()?.status ?? ''),
-  );
+  protected readonly paymentsVisible = computed(() => {
+    const status = this.booking()?.status;
+    if (!status) return false;
+    if (['CONFIRMED', 'IN_PROGRESS', 'COMPLETED'].includes(status)) return true;
+    return ['QUOTATION_SENT', 'CANCELLED'].includes(status) && this.accepted() !== null;
+  });
+
   protected readonly canConfirm = computed(
     () => this.booking()?.status === 'QUOTATION_SENT' && this.accepted() !== null,
   );

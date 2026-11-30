@@ -86,7 +86,7 @@ export const CHARGE_LABEL: Record<ChargeType, string> = {
 export const PAYMENT_TYPE_LABEL: Record<PaymentType, string> = {
   DEPOSIT: 'Deposit',
   PARTIAL: 'Partial payment',
-  FINAL: 'Final payment',
+  FINAL: 'Full or final payment',
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
@@ -117,7 +117,7 @@ export function quotationLabel(q: Quotation): string {
     case 'SUPERSEDED':
       return 'Replaced by a newer quotation';
     case 'EXPIRED':
-      return 'Expired';
+      return 'No longer valid';
     default:
       return 'Draft';
   }
@@ -137,6 +137,7 @@ export function quotationBadge(q: Quotation): string {
       return 'bg-secondary-subtle text-secondary-emphasis';
   }
 }
+
 export const CHARGE_TYPES: { value: ChargeType; label: string }[] = [
   { value: 'BASE_HIRE', label: 'Base hire' },
   { value: 'DISTANCE_CHARGE', label: 'Distance charge' },
@@ -168,7 +169,7 @@ export function adminQuotationLabel(q: Quotation): string {
     case 'SUPERSEDED':
       return 'Replaced by a newer version';
     default:
-      return 'Expired';
+      return 'Closed';
   }
 }
 
@@ -183,8 +184,8 @@ export function adminQuotationBadge(q: Quotation): string {
     default:
       return 'bg-secondary-subtle text-secondary-emphasis';
   }
-
 }
+
 export const TRIP_BADGE: Record<string, string> = {
   PLANNED: 'bg-secondary-subtle text-secondary-emphasis',
   READY: 'bg-info-subtle text-info-emphasis',
@@ -216,7 +217,7 @@ export const EXPENSE_LABEL: Record<ExpenseCategory, string> = {
 export const PAYMENT_TYPES: { value: PaymentType; label: string }[] = [
   { value: 'DEPOSIT', label: 'Deposit' },
   { value: 'PARTIAL', label: 'Partial payment' },
-  { value: 'FINAL', label: 'Final payment' },
+  { value: 'FINAL', label: 'Full or final payment' },
 ];
 
 export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
@@ -224,6 +225,7 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'BANK_TRANSFER', label: 'Bank transfer' },
   { value: 'OTHER', label: 'Other' },
 ];
+
 export const VEHICLE_STATUSES: { value: VehicleStatus; label: string }[] = [
   { value: 'AVAILABLE', label: 'Available' },
   { value: 'RESERVED', label: 'Reserved' },

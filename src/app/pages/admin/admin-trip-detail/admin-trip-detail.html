@@ -18,6 +18,13 @@
     <div class="alert alert-success mt-3" role="status">{{ n }}</div>
   }
 
+  @if (t.status === 'COMPLETED' && owes()) {
+    <div class="alert alert-warning mt-3" role="status">
+      The trip is finished but {{ payments()!.currency }} {{ payments()!.outstanding | number: '1.2-2' }} is still unpaid.
+      <a [routerLink]="['/admin/bookings', t.bookingId]">Record the payment</a>
+    </div>
+  }
+
   <div class="d-flex flex-wrap align-items-center gap-3 mt-3">
     <h1 class="page-title mb-0">{{ t.bookingReference }}</h1>
     <span class="badge fw-semibold" [class]="tripBadge[t.status]">{{ tripStatus[t.status] }}</span>
@@ -137,6 +144,19 @@
             <div class="confirm-box mt-3" role="group" aria-label="Complete trip">
               <label for="tripNotes" class="form-label">Completion notes <span class="text-secondary">(optional)</span></label>
               <textarea id="tripNotes" class="form-control mb-2" rows="2" maxlength="1000" [formControl]="notes"></textarea>
+              @if (payments(); as pay) {
+                @if (pay.outstanding > 0) {
+                  <div class="alert alert-warning small">
+                    {{ pay.currency }} {{ pay.outstanding | number: '1.2-2' }} of {{ pay.currency }} {{ pay.agreedTotal | number: '1.2-2' }} is still unpaid.
+                    Record the payment first if the customer has paid, or complete the trip now and collect it later.
+                    <a [routerLink]="['/admin/bookings', t.bookingId]">Open payments</a>
+                  </div>
+                  <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="ackUnpaid" [formControl]="acknowledge" />
+                    <label class="form-check-label" for="ackUnpaid">Complete the trip with the balance still unpaid</label>
+                  </div>
+                }
+              }
               <p class="small text-secondary">This records the end time and marks the booking as completed.</p>
               <div class="d-flex gap-2">
                 <button type="button" class="btn btn-primary" [disabled]="busy()" (click)="confirmPanel()">Complete trip</button>

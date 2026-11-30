@@ -1,0 +1,67 @@
+<h2 class="h5 mt-4 mb-3">Money to follow up</h2>
+
+@if (failed()) {
+  <div class="empty-state">We could not load the balances.</div>
+} @else if (data(); as d) {
+  @if (d.unpaidAfterTrip.length === 0 && d.cancelledWithPayments.length === 0) {
+    <div class="empty-state">Nothing to follow up. Every finished trip is paid.</div>
+  }
+
+  @if (d.unpaidAfterTrip.length > 0) {
+    <div class="card mb-3">
+      <div class="card-body pb-0">
+        <h3 class="h6 mb-1">Unpaid after the trip</h3>
+        <p class="small text-secondary">The trip is finished but the customer still owes money.</p>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr><th>Booking</th><th>Customer</th><th class="text-end">Agreed</th><th class="text-end">Paid</th><th class="text-end">Still owed</th></tr>
+          </thead>
+          <tbody>
+            @for (r of d.unpaidAfterTrip; track r.bookingId) {
+              <tr>
+                <td><a class="fw-semibold" [routerLink]="['/admin/bookings', r.bookingId]">{{ r.reference }}</a></td>
+                <td>
+                  {{ r.customerName }}
+                  <span class="d-block small"><a [href]="'tel:' + r.customerPhone">{{ r.customerPhone }}</a></span>
+                </td>
+                <td class="text-end">{{ r.agreedTotal | number: '1.2-2' }}</td>
+                <td class="text-end">{{ r.paid | number: '1.2-2' }}</td>
+                <td class="text-end fw-semibold text-danger">{{ r.currency }} {{ r.outstanding | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+
+  @if (d.cancelledWithPayments.length > 0) {
+    <div class="card">
+      <div class="card-body pb-0">
+        <h3 class="h6 mb-1">Cancelled, but payments are still on record</h3>
+        <p class="small text-secondary">
+          Refund or keep the money as your policy says, then void the payment with a reason (for example "Refunded").
+        </p>
+      </div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead><tr><th>Booking</th><th>Customer</th><th class="text-end">Held</th></tr></thead>
+          <tbody>
+            @for (r of d.cancelledWithPayments; track r.bookingId) {
+              <tr>
+                <td><a class="fw-semibold" [routerLink]="['/admin/bookings', r.bookingId]">{{ r.reference }}</a></td>
+                <td>
+                  {{ r.customerName }}
+                  <span class="d-block small"><a [href]="'tel:' + r.customerPhone">{{ r.customerPhone }}</a></span>
+                </td>
+                <td class="text-end fw-semibold">{{ r.currency }} {{ r.paid | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

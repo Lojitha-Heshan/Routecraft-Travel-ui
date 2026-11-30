@@ -25,10 +25,13 @@
         <dd class="col-6 text-end fw-semibold">{{ s.currency }} {{ s.outstanding | number: '1.2-2' }}</dd>
       </dl>
 
-      @if (s.outstanding > 0 && !showForm()) {
-        <button type="button" class="btn btn-sm btn-primary" (click)="openForm()">Record a payment</button>
-      } @else if (s.outstanding <= 0) {
+      @if (s.outstanding <= 0) {
         <p class="small text-success-emphasis mb-0">Paid in full.</p>
+      } @else if (canRecord() && !showForm()) {
+        <div class="d-flex flex-wrap gap-2">
+          <button type="button" class="btn btn-sm btn-primary" (click)="openForm('DEPOSIT')">Record a deposit or part payment</button>
+          <button type="button" class="btn btn-sm btn-outline-primary" (click)="openForm('FINAL')">Record full payment</button>
+        </div>
       }
 
       @if (showForm()) {

@@ -34,6 +34,7 @@ const notFuture: ValidatorFn = (control) => {
 })
 export class BookingPayments implements OnInit {
   readonly bookingId = input.required<number>();
+  readonly canRecord = input(true);
 
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly admin = inject(AdminService);
@@ -82,13 +83,14 @@ export class BookingPayments implements OnInit {
     this.load();
   }
 
-  protected openForm(): void {
+  protected openForm(type: PaymentType = 'DEPOSIT'): void {
     this.errors.set([]);
     this.notice.set(null);
+    const outstanding = this.summary()?.outstanding ?? null;
     this.form.reset({
-      paymentType: 'DEPOSIT',
+      paymentType: type,
       method: 'CASH',
-      amount: null,
+      amount: type === 'FINAL' ? outstanding : null,
       paidAt: todayIso(),
       referenceNo: '',
       notes: '',

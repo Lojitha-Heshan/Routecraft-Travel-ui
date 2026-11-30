@@ -4,10 +4,11 @@ import { RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/admin.service';
 import { TRIP_STATUS_LABEL } from '../../../core/labels';
 import { Dashboard } from '../../../core/models/admin';
+import { OutstandingBalances } from '../outstanding-balances/outstanding-balances';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, OutstandingBalances],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

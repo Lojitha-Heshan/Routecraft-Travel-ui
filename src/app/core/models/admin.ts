@@ -5,6 +5,7 @@ import {
   PaymentMethod,
   PaymentSummary,
   PaymentType,
+
 } from './booking';
 
 export type TripStatus = 'PLANNED' | 'READY' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED';
@@ -144,4 +145,19 @@ export interface AdminPayment extends Payment {
 
 export interface AdminPaymentSummary extends Omit<PaymentSummary, 'payments'> {
   payments: AdminPayment[];
+}
+export interface OutstandingRow {
+  bookingId: number;
+  reference: string;
+  customerName: string;
+  customerPhone: string;
+  currency: string;
+  agreedTotal: number;
+  paid: number;
+  outstanding: number;
+}
+
+export interface Outstanding {
+  unpaidAfterTrip: OutstandingRow[];
+  cancelledWithPayments: OutstandingRow[];
 }

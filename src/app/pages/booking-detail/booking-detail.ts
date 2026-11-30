@@ -76,7 +76,9 @@ export class BookingDetail implements OnInit {
   }
 
   protected canRespond(q: Quotation): boolean {
-    return q.status === 'SENT' && !isQuotationExpired(q);
+    return (
+      q.status === 'SENT' && !isQuotationExpired(q) && this.booking()?.status === 'QUOTATION_SENT'
+    );
   }
 
   protected start(q: Quotation, mode: ActionMode): void {
