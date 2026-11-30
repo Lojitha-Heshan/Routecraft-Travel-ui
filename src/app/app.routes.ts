@@ -16,6 +16,10 @@ import { Packages } from './pages/packages/packages';
 import { Register } from './pages/register/register';
 import { AdminTripDetail } from './pages/admin/admin-trip-detail/admin-trip-detail';
 import { AdminTrips } from './pages/admin/admin-trips/admin-trips';
+import { AdminDrivers } from './pages/admin/admin-drivers/admin-drivers';
+import { AdminMaintenance } from './pages/admin/admin-maintenance/admin-maintenance';
+import { AdminReports } from './pages/admin/admin-reports/admin-reports';
+import { AdminVehicles } from './pages/admin/admin-vehicles/admin-vehicles';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -61,6 +65,10 @@ export const routes: Routes = [
       { path: 'bookings/:id', component: AdminBookingDetail, title: 'Booking | Routecraft Admin' },
       { path: 'trips', component: AdminTrips, title: 'Trips | Routecraft Admin' },
       { path: 'trips/:id', component: AdminTripDetail, title: 'Trip | Routecraft Admin' },
+      { path: 'vehicles', component: AdminVehicles, title: 'Vehicles | Routecraft Admin' },
+      { path: 'drivers', component: AdminDrivers, title: 'Drivers | Routecraft Admin' },
+      { path: 'maintenance', component: AdminMaintenance, title: 'Maintenance | Routecraft Admin' },
+      { path: 'reports', component: AdminReports, title: 'Reports | Routecraft Admin' },
     ],
   },
   { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },

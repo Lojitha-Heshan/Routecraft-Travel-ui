@@ -9,6 +9,8 @@ import {
 } from './models/booking';
 import { todayIso } from './date-utils';
 import { ExpenseCategory } from './models/admin';
+import { VehicleStatus } from './models/admin';
+import { DueReason, MaintenanceStatus, MaintenanceType } from './models/fleet';
 
 export const SERVICE_TYPES: { value: ServiceType; label: string }[] = [
   { value: 'AIRPORT_TRANSFER', label: 'Airport transfer' },
@@ -222,3 +224,64 @@ export const PAYMENT_METHODS: { value: PaymentMethod; label: string }[] = [
   { value: 'BANK_TRANSFER', label: 'Bank transfer' },
   { value: 'OTHER', label: 'Other' },
 ];
+export const VEHICLE_STATUSES: { value: VehicleStatus; label: string }[] = [
+  { value: 'AVAILABLE', label: 'Available' },
+  { value: 'RESERVED', label: 'Reserved' },
+  { value: 'ON_TRIP', label: 'On a trip' },
+  { value: 'MAINTENANCE', label: 'In maintenance' },
+  { value: 'INACTIVE', label: 'Inactive' },
+];
+
+export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
+  AVAILABLE: 'Available',
+  RESERVED: 'Reserved',
+  ON_TRIP: 'On a trip',
+  MAINTENANCE: 'In maintenance',
+  INACTIVE: 'Inactive',
+};
+
+export const VEHICLE_BADGE: Record<VehicleStatus, string> = {
+  AVAILABLE: 'bg-success-subtle text-success-emphasis',
+  RESERVED: 'bg-info-subtle text-info-emphasis',
+  ON_TRIP: 'bg-primary-subtle text-primary-emphasis',
+  MAINTENANCE: 'bg-warning-subtle text-warning-emphasis',
+  INACTIVE: 'bg-secondary-subtle text-secondary-emphasis',
+};
+
+export const MAINTENANCE_TYPES: { value: MaintenanceType; label: string }[] = [
+  { value: 'ROUTINE_SERVICE', label: 'Routine service' },
+  { value: 'REPAIR', label: 'Repair' },
+  { value: 'TYRES', label: 'Tyres' },
+  { value: 'INSPECTION', label: 'Inspection' },
+  { value: 'OTHER', label: 'Other' },
+];
+
+export const MAINTENANCE_TYPE_LABEL: Record<MaintenanceType, string> = {
+  ROUTINE_SERVICE: 'Routine service',
+  REPAIR: 'Repair',
+  TYRES: 'Tyres',
+  INSPECTION: 'Inspection',
+  OTHER: 'Other',
+};
+
+export const MAINTENANCE_STATUS_LABEL: Record<MaintenanceStatus, string> = {
+  SCHEDULED: 'Scheduled',
+  COMPLETED: 'Completed',
+  CANCELLED: 'Cancelled',
+};
+
+export const MAINTENANCE_STATUS_BADGE: Record<MaintenanceStatus, string> = {
+  SCHEDULED: 'bg-info-subtle text-info-emphasis',
+  COMPLETED: 'bg-success-subtle text-success-emphasis',
+  CANCELLED: 'bg-secondary-subtle text-secondary-emphasis',
+};
+
+export const DUE_REASON: Record<DueReason, { label: string; badge: string }> = {
+  OVERDUE_DATE: { label: 'Overdue', badge: 'bg-danger-subtle text-danger-emphasis' },
+  DUE_SOON_DATE: { label: 'Due soon', badge: 'bg-warning-subtle text-warning-emphasis' },
+  OVERDUE_MILEAGE: { label: 'Overdue by mileage', badge: 'bg-danger-subtle text-danger-emphasis' },
+  DUE_SOON_MILEAGE: {
+    label: 'Due soon by mileage',
+    badge: 'bg-warning-subtle text-warning-emphasis',
+  },
+};

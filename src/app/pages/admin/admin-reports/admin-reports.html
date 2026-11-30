@@ -1,0 +1,161 @@
+<h1 class="page-title">Reports</h1>
+<p class="page-lead">Bookings and money for a period. Figures are estimates based on what is recorded.</p>
+
+<form [formGroup]="form" (ngSubmit)="run()" novalidate class="range-form">
+  <div class="row g-2 align-items-end">
+    <div class="col-6 col-md-3">
+      <label for="rFrom" class="form-label">From</label>
+      <input id="rFrom" type="date" class="form-control" formControlName="from" [attr.max]="maxDate" />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="rTo" class="form-label">To</label>
+      <input id="rTo" type="date" class="form-control" formControlName="to" [attr.max]="maxDate" />
+    </div>
+    <div class="col-12 col-md-6 d-flex flex-wrap gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="loading()">Show report</button>
+      <button type="button" class="btn btn-outline-primary" (click)="preset('month')">This month</button>
+      <button type="button" class="btn btn-outline-primary" (click)="preset('last-month')">Last month</button>
+      <button type="button" class="btn btn-outline-primary" (click)="preset('30')">Last 30 days</button>
+    </div>
+  </div>
+  @if (form.hasError('order')) {
+    <div class="text-danger small mt-2" role="alert">The end date must not be before the start date.</div>
+  }
+  @if (form.hasError('tooLong')) {
+    <div class="text-danger small mt-2" role="alert">Choose a period of 366 days or less.</div>
+  }
+</form>
+
+@if (loading()) {
+  <div class="card mt-3"><div class="card-body placeholder-glow" aria-busy="true">
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div></div>
+} @else if (failed()) {
+  <div class="empty-state mt-3">
+    <p class="mb-3">We could not load the reports.</p>
+    <button type="button" class="btn btn-primary" (click)="run()">Try again</button>
+  </div>
+} @else {
+  @if (booking(); as b) {
+    <h2 class="h5 mt-4 mb-3">Bookings requested, {{ b.total }} in total</h2>
+    <div class="card">
+      <div class="card-body">
+        @for (row of bookingRows(); track row.label) {
+          <div class="bar-row">
+            <span class="bar-label">{{ row.label }}</span>
+            <div class="bar" aria-hidden="true"><div class="bar-fill" [style.width.%]="row.pct"></div></div>
+            <span class="bar-count">{{ row.count }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  @if (finance(); as f) {
+    <h2 class="h5 mt-4 mb-3">Money</h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="figure">
+          <span class="figure-value">{{ f.collected | number: '1.0-0' }}</span>
+          <span class="figure-label">Collected ({{ f.currency }})</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="figure">
+          <span class="figure-value">{{ f.recordedExpenses | number: '1.0-0' }}</span>
+          <span class="figure-label">Recorded expenses ({{ f.currency }})</span>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="figure">
+          <span class="figure-value" [class.negative]="f.netCashMovement < 0">{{ f.netCashMovement | number: '1.0-0' }}</span>
+          <span class="figure-label">Collected minus expenses</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h6">Collected by method</h3>
+          @if (methodRows().length === 0) {
+            <p class="small text-secondary mb-0">No payments in this period.</p>
+          } @else {
+            <ul class="list-unstyled small mb-0">
+              @for (row of methodRows(); track row.label) {
+                <li class="d-flex justify-content-between"><span>{{ row.label }}</span><span>{{ row.amount | number: '1.2-2' }}</span></li>
+              }
+            </ul>
+          }
+        </div></div>
+      </div>
+      <div class="col-md-6">
+        <div class="card h-100"><div class="card-body">
+          <h3 class="h6">Expenses by category</h3>
+          @if (categoryRows().length === 0) {
+            <p class="small text-secondary mb-0">No expenses in this period.</p>
+          } @else {
+            <ul class="list-unstyled small mb-0">
+              @for (row of categoryRows(); track row.label) {
+                <li class="d-flex justify-content-between"><span>{{ row.label }}</span><span>{{ row.amount | number: '1.2-2' }}</span></li>
+              }
+            </ul>
+          }
+        </div></div>
+      </div>
+    </div>
+
+    <h2 class="h5 mt-4 mb-3">Completed trips</h2>
+    @if (f.completedTrips.length === 0) {
+      <div class="empty-state">No trips were completed in this period.</div>
+    } @else {
+      <div class="card">
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <thead>
+            <tr><th>Completed</th><th>Booking</th><th class="text-end">Revenue</th><th class="text-end">Expenses</th><th class="text-end">Est. profit</th></tr>
+            </thead>
+            <tbody>
+              @for (t of f.completedTrips; track t.tripId) {
+                <tr>
+                  <td class="text-nowrap">{{ t.completedOn | date: 'd MMM y' }}</td>
+                  <td>{{ t.bookingReference }}</td>
+                  <td class="text-end">{{ t.revenue | number: '1.2-2' }}</td>
+                  <td class="text-end">{{ t.expenses | number: '1.2-2' }}</td>
+                  <td class="text-end" [class.text-danger]="t.estimatedProfit < 0">{{ t.estimatedProfit | number: '1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+            <tr>
+              <th colspan="4">Estimated profit, {{ f.currency }}</th>
+              <th class="text-end" [class.text-danger]="f.estimatedProfitOfCompletedTrips < 0">{{ f.estimatedProfitOfCompletedTrips | number: '1.2-2' }}</th>
+            </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    }
+    <p class="small text-secondary mt-2">{{ f.note }}</p>
+  }
+
+  <h2 class="h5 mt-4 mb-3">Download</h2>
+  @if (downloadError(); as message) {
+    <div class="alert alert-danger small" role="alert">{{ message }}</div>
+  }
+  <div class="d-flex flex-wrap gap-2">
+    <button type="button" class="btn btn-outline-primary" [disabled]="downloading() !== null || form.invalid" (click)="download('bookings')">
+      @if (downloading() === 'bookings') {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      }
+      <i class="bi bi-download" aria-hidden="true"></i> Bookings (CSV)
+    </button>
+    <button type="button" class="btn btn-outline-primary" [disabled]="downloading() !== null || form.invalid" (click)="download('trip-profit')">
+      @if (downloading() === 'trip-profit') {
+        <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+      }
+      <i class="bi bi-download" aria-hidden="true"></i> Trip profit (CSV)
+    </button>
+  </div>
+}

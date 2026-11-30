@@ -35,6 +35,8 @@ export interface StatusHistoryEntry {
   changedAt: string;
 }
 
+export type VehicleStatus = 'AVAILABLE' | 'RESERVED' | 'ON_TRIP' | 'MAINTENANCE' | 'INACTIVE';
+
 export interface Vehicle {
   id: number;
   registrationNo: string;
@@ -43,9 +45,10 @@ export interface Vehicle {
   manufactureYear: number;
   colour: string | null;
   passengerCapacity: number;
-  status: string;
+  description: string | null;
+  status: VehicleStatus;
+  odometerKm: number | null;
 }
-
 export interface QuotationItemPayload {
   chargeType: ChargeType;
   description: string;

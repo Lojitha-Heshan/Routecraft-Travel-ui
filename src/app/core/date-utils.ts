@@ -21,3 +21,26 @@ export function tomorrowIso(): string {
   d.setDate(d.getDate() + 1);
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+export function isoOf(d: Date): string {
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+export function monthStartIso(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-01`;
+}
+
+export function addDaysIso(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return isoOf(d);
+}
+
+/** First and last day of the previous month. */
+export function lastMonthRange(): { from: string; to: string } {
+  const now = new Date();
+  return {
+    from: isoOf(new Date(now.getFullYear(), now.getMonth() - 1, 1)),
+    to: isoOf(new Date(now.getFullYear(), now.getMonth(), 0)),
+  };
+}

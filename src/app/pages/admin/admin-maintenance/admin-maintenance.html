@@ -1,0 +1,253 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="page-title">Maintenance</h1>
+    <p class="page-lead mb-0">Service records and the time a van is off the road.</p>
+  </div>
+  @if (!showForm()) {
+    <button type="button" class="btn btn-primary" (click)="openForm()">Schedule maintenance</button>
+  }
+</div>
+
+@if (notice(); as n) {
+  <div class="alert alert-success mt-3" role="status">{{ n }}</div>
+}
+
+@if (showForm()) {
+  <div class="card panel-card mt-3">
+    <div class="card-body">
+      <h2 class="h6">Schedule maintenance</h2>
+      @if (errors().length > 0) {
+        <div class="alert alert-danger" role="alert">
+          <ul class="mb-0 ps-3">
+            @for (message of errors(); track $index) {
+              <li>{{ message }}</li>
+            }
+          </ul>
+        </div>
+      }
+      <form [formGroup]="scheduleForm" (ngSubmit)="schedule()" novalidate>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label for="mVehicle" class="form-label">Van</label>
+            <select id="mVehicle" class="form-select" formControlName="vehicleId"
+                    [class.is-invalid]="invalid('schedule', 'vehicleId')">
+              <option [ngValue]="null" disabled>Choose a van</option>
+              @for (v of vehicles(); track v.id) {
+                <option [ngValue]="v.id">{{ v.registrationNo }} ({{ v.make }} {{ v.model }})</option>
+              }
+            </select>
+            <div class="invalid-feedback">Choose a van.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="mType" class="form-label">Type</label>
+            <select id="mType" class="form-select" formControlName="maintenanceType">
+              @for (t of types; track t.value) {
+                <option [value]="t.value">{{ t.label }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-4">
+            <label for="mDate" class="form-label">Scheduled date</label>
+            <input id="mDate" type="date" class="form-control" formControlName="scheduledDate" [attr.min]="today"
+                   [class.is-invalid]="invalid('schedule', 'scheduledDate')" />
+            <div class="invalid-feedback">Choose today or a later date.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="mDueKm" class="form-label">Due at mileage <span class="text-secondary">(optional)</span></label>
+            <input id="mDueKm" type="number" class="form-control" formControlName="dueMileageKm" min="0" placeholder="km" />
+          </div>
+          <div class="col-md-4">
+            <label for="mDownStart" class="form-label">Off the road from <span class="text-secondary">(optional)</span></label>
+            <input id="mDownStart" type="datetime-local" class="form-control" formControlName="downtimeStart" [attr.min]="minDateTime" />
+          </div>
+          <div class="col-md-4">
+            <label for="mDownEnd" class="form-label">Until <span class="text-secondary">(optional)</span></label>
+            <input id="mDownEnd" type="datetime-local" class="form-control" formControlName="downtimeEnd" [attr.min]="minDateTime" />
+          </div>
+          @if (scheduleForm.hasError('downtimeIncomplete') && scheduleForm.touched) {
+            <div class="col-12 text-danger small">Give both the start and the end of the downtime, or neither.</div>
+          }
+          @if (scheduleForm.hasError('downtimeOrder')) {
+            <div class="col-12 text-danger small">The downtime must end after it starts.</div>
+          }
+          <div class="col-md-6">
+            <label for="mProvider" class="form-label">Workshop <span class="text-secondary">(optional)</span></label>
+            <input id="mProvider" type="text" class="form-control" formControlName="provider" maxlength="150" />
+          </div>
+          <div class="col-md-6">
+            <label for="mNotes" class="form-label">Notes <span class="text-secondary">(optional)</span></label>
+            <input id="mNotes" type="text" class="form-control" formControlName="notes" maxlength="1000" />
+          </div>
+        </div>
+        <p class="small text-secondary mt-2 mb-0">
+          During the downtime the van cannot be confirmed for new bookings.
+        </p>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">
+            @if (busy()) {
+              <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+            }
+            Schedule
+          </button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="closeForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (completeRecord(); as r) {
+  <div class="card panel-card mt-3">
+    <div class="card-body">
+      <h2 class="h6">Complete {{ typeLabel[r.maintenanceType].toLowerCase() }} for {{ r.vehicleRegistrationNo }}</h2>
+      @if (actionError(); as message) {
+        <div class="alert alert-danger small" role="alert">{{ message }}</div>
+      }
+      <form [formGroup]="completeForm" (ngSubmit)="submitComplete()" novalidate>
+        <div class="row g-2">
+          <div class="col-md-4">
+            <label for="cDate" class="form-label">Completed on</label>
+            <input id="cDate" type="date" class="form-control" formControlName="completedDate" [attr.max]="today"
+                   [class.is-invalid]="invalid('complete', 'completedDate')" />
+            <div class="invalid-feedback">Choose today or an earlier date.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="cKm" class="form-label">Odometer (km)</label>
+            <input id="cKm" type="number" class="form-control" formControlName="mileageKm" min="0"
+                   [class.is-invalid]="invalid('complete', 'mileageKm')" />
+            @if (odometerOf(r.vehicleId) !== null) {
+              <div class="form-text">Last reading: {{ odometerOf(r.vehicleId) | number: '1.0-0' }} km</div>
+            }
+            <div class="invalid-feedback">Enter the odometer reading.</div>
+          </div>
+          <div class="col-md-4">
+            <label for="cCost" class="form-label">Cost (LKR)</label>
+            <input id="cCost" type="number" class="form-control text-end" formControlName="cost" min="0" step="0.01"
+                   [class.is-invalid]="invalid('complete', 'cost')" />
+            <div class="invalid-feedback">Enter the cost (0 if free).</div>
+          </div>
+          <div class="col-md-6">
+            <label for="cProvider" class="form-label">Workshop <span class="text-secondary">(optional)</span></label>
+            <input id="cProvider" type="text" class="form-control" formControlName="provider" maxlength="150" />
+          </div>
+          <div class="col-md-6">
+            <label for="cNotes" class="form-label">Notes <span class="text-secondary">(optional)</span></label>
+            <input id="cNotes" type="text" class="form-control" formControlName="notes" maxlength="1000" />
+          </div>
+        </div>
+        <div class="d-flex gap-2 mt-3">
+          <button type="submit" class="btn btn-primary" [disabled]="busy()">Mark completed</button>
+          <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="closeActions()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (cancelRecord(); as r) {
+  <div class="confirm-box mt-3" role="group" aria-label="Confirm cancellation">
+    <p class="mb-2">Cancel the scheduled {{ typeLabel[r.maintenanceType].toLowerCase() }} for {{ r.vehicleRegistrationNo }}? The downtime is released.</p>
+    @if (actionError(); as message) {
+      <div class="text-danger small mb-2" role="alert">{{ message }}</div>
+    }
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-danger btn-sm" [disabled]="busy()" (click)="confirmCancel()">Yes, cancel it</button>
+      <button type="button" class="btn btn-outline-secondary btn-sm" [disabled]="busy()" (click)="closeActions()">Go back</button>
+    </div>
+  </div>
+}
+
+@if (loading()) {
+  <div class="card mt-3"><div class="card-body placeholder-glow" aria-busy="true">
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div></div>
+} @else if (failed()) {
+  <div class="empty-state mt-3">
+    <p class="mb-3">We could not load the maintenance records.</p>
+    <button type="button" class="btn btn-primary" (click)="loadAll()">Try again</button>
+  </div>
+} @else {
+  <div class="card mt-3">
+    <div class="card-body">
+      <h2 class="h6">Due in the next 14 days</h2>
+      @if (due().length === 0) {
+        <p class="small text-secondary mb-0">Nothing is due.</p>
+      } @else {
+        <ul class="list-unstyled mb-0">
+          @for (d of due(); track d.maintenanceId) {
+            <li class="d-flex flex-wrap justify-content-between gap-2 py-2 border-top">
+              <span>
+                <strong>{{ d.vehicleRegistrationNo }}</strong>
+                {{ typeLabel[d.maintenanceType] }}, scheduled {{ d.scheduledDate | date: 'd MMM y' }}
+                @if (d.dueMileageKm !== null && d.currentOdometerKm !== null) {
+                  <span class="d-block small text-secondary">
+                    Odometer {{ d.currentOdometerKm | number: '1.0-0' }} km, due at {{ d.dueMileageKm | number: '1.0-0' }} km
+                  </span>
+                }
+              </span>
+              <span><span class="badge" [class]="dueInfo[d.reason].badge">{{ dueInfo[d.reason].label }}</span></span>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-2">
+    <h2 class="h5 mb-0">All records</h2>
+    <div>
+      <label for="mFilter" class="visually-hidden">Filter by van</label>
+      <select id="mFilter" class="form-select form-select-sm" [formControl]="vehicleFilter">
+        <option [ngValue]="null">All vans</option>
+        @for (v of vehicles(); track v.id) {
+          <option [ngValue]="v.id">{{ v.registrationNo }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (records().length === 0) {
+    <div class="empty-state">No maintenance records yet.</div>
+  } @else {
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr><th>Van</th><th>Type</th><th>Scheduled</th><th>Off the road</th><th>Status</th><th></th></tr>
+          </thead>
+          <tbody>
+            @for (r of records(); track r.id) {
+              <tr>
+                <td class="fw-semibold">{{ r.vehicleRegistrationNo }}</td>
+                <td>
+                  {{ typeLabel[r.maintenanceType] }}
+                  @if (r.status === 'COMPLETED') {
+                    <span class="d-block small text-secondary">
+                      {{ r.completedDate | date: 'd MMM y' }}, {{ r.mileageKm | number: '1.0-0' }} km, LKR {{ r.cost | number: '1.2-2' }}
+                    </span>
+                  }
+                </td>
+                <td class="text-nowrap">{{ r.scheduledDate | date: 'd MMM y' }}</td>
+                <td class="small">
+                  @if (r.downtimeStart && r.downtimeEnd) {
+                    {{ r.downtimeStart | date: 'd MMM, h:mm a' }} to {{ r.downtimeEnd | date: 'd MMM, h:mm a' }}
+                  } @else {
+                    <span class="text-secondary">None</span>
+                  }
+                </td>
+                <td><span class="badge fw-semibold" [class]="statusBadge[r.status]">{{ statusLabel[r.status] }}</span></td>
+                <td class="text-end text-nowrap">
+                  @if (r.status === 'SCHEDULED') {
+                    <button type="button" class="btn btn-link btn-sm" (click)="openComplete(r)">Complete</button>
+                    <button type="button" class="btn btn-link btn-sm" (click)="openCancel(r)">Cancel</button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}
