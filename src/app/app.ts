@@ -2,6 +2,8 @@ import { Component, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from './core/auth.service';
 import { SITE } from './core/site-info';
+import { ConnectivityService } from './core/connectivity.service';
+
 
 @Component({
   selector: 'app-root',
@@ -15,6 +17,7 @@ export class App {
   private readonly router = inject(Router);
   protected readonly menuOpen = signal(false);
   protected readonly year = new Date().getFullYear();
+  protected readonly connectivity = inject(ConnectivityService);
 
   protected toggleMenu(): void {
     this.menuOpen.update((open) => !open);

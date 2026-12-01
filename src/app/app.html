@@ -59,6 +59,11 @@
     </div>
   </div>
 </nav>
+@if (connectivity.serverUnreachable()) {
+  <div class="alert alert-warning rounded-0 mb-0 text-center" role="status">
+    We cannot reach the server right now. Please check your connection and try again.
+  </div>
+}
 
 <main class="container py-4 py-lg-5">
   <router-outlet />
@@ -76,7 +81,9 @@
         <ul class="list-unstyled mb-0">
           <li><a routerLink="/">Home</a></li>
           <li><a routerLink="/packages">Tour packages</a></li>
-          <li><a routerLink="/login">Log in</a></li>
+          @if (!auth.isLoggedIn()) {
+            <li><a routerLink="/login">Log in</a></li>
+          }
         </ul>
       </div>
       <div class="col-6 col-lg-4">
