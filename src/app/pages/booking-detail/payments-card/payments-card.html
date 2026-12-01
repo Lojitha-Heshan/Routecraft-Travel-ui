@@ -1,0 +1,132 @@
+@if (summary(); as s) {
+  <div class="card">
+    <div class="card-body">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="h6 mb-0">Payments</h2>
+        <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ statusLabel[s.paymentStatus] }}</span>
+      </div>
+
+      @if (notice(); as n) {
+        <div class="alert alert-success py-2 small" role="status">{{ n }}</div>
+      }
+
+      <dl class="row mb-2 detail-list">
+        <dt class="col-6">Agreed total</dt>
+        <dd class="col-6 text-end">{{ s.currency }} {{ s.agreedTotal | number: '1.2-2' }}</dd>
+        <dt class="col-6">Paid and confirmed</dt>
+        <dd class="col-6 text-end">{{ s.currency }} {{ s.totalPaid | number: '1.2-2' }}</dd>
+        <dt class="col-6 fw-semibold text-body">Still to pay</dt>
+        <dd class="col-6 text-end fw-semibold">{{ s.currency }} {{ s.outstanding | number: '1.2-2' }}</dd>
+      </dl>
+
+      @if (s.outstanding <= 0) {
+        <p class="small text-success-emphasis mb-0">Paid in full. Thank you.</p>
+      } @else if (canClaim() && !showForm()) {
+        <p class="small text-secondary">{{ site.paymentInstructions }}</p>
+        <button type="button" class="btn btn-sm btn-primary" (click)="openForm()">I have made a payment</button>
+      }
+
+      @if (showForm()) {
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="confirm-box mt-3">
+          @if (errors().length > 0) {
+            <div class="alert alert-danger small" role="alert">
+              <ul class="mb-0 ps-3">
+                @for (message of errors(); track $index) {
+                  <li>{{ message }}</li>
+                }
+              </ul>
+            </div>
+          }
+          <div class="row g-2">
+            <div class="col-6">
+              <label for="cpMethod" class="form-label small mb-1">How did you pay?</label>
+              <select id="cpMethod" class="form-select" formControlName="method">
+                @for (m of methods; track m.value) {
+                  <option [value]="m.value">{{ m.label }}</option>
+                }
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="cpAmount" class="form-label small mb-1">Amount ({{ s.currency }})</label>
+              <input id="cpAmount" type="number" class="form-control text-end" formControlName="amount"
+                     min="0.01" step="0.01"
+                     [class.is-invalid]="form.controls.amount.touched && form.controls.amount.invalid" />
+              <div class="invalid-feedback">Enter the amount you paid.</div>
+            </div>
+            <div class="col-6">
+              <label for="cpDate" class="form-label small mb-1">Date paid</label>
+              <input id="cpDate" type="date" class="form-control" formControlName="paidAt" [attr.max]="maxDate"
+                     [class.is-invalid]="form.controls.paidAt.touched && form.controls.paidAt.invalid" />
+              <div class="invalid-feedback">Choose today or an earlier date.</div>
+            </div>
+            <div class="col-6">
+              <label for="cpRef" class="form-label small mb-1">Reference <span class="text-secondary">(optional)</span></label>
+              <input id="cpRef" type="text" class="form-control" formControlName="referenceNo" maxlength="100"
+                     placeholder="e.g. transfer number" />
+            </div>
+            <div class="col-12">
+              <label for="cpNote" class="form-label small mb-1">Note <span class="text-secondary">(optional)</span></label>
+              <input id="cpNote" type="text" class="form-control" formControlName="note" maxlength="500" />
+            </div>
+          </div>
+          <p class="small text-secondary mt-2 mb-0">
+            This does not change your balance until we confirm the payment.
+          </p>
+          <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary" [disabled]="busy()">
+              @if (busy()) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              }
+              Send
+            </button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="busy()" (click)="closeForm()">Cancel</button>
+          </div>
+        </form>
+      }
+
+      @if (s.payments.length > 0) {
+        <ul class="list-unstyled small mt-3 mb-0 payment-list">
+          @for (p of s.payments; track p.id) {
+            <li>
+              <div class="d-flex justify-content-between gap-2" [class.voided]="p.status === 'VOIDED'">
+                <span>
+                  {{ p.paidAt | date: 'd MMM y' }}:
+                  @if (p.status === 'PENDING') {
+                    Payment reported by you
+                  } @else {
+                    {{ typeLabel[p.paymentType] }}
+                  }
+                  by {{ methodLabel[p.method].toLowerCase() }}
+                </span>
+                <span class="text-nowrap">{{ s.currency }} {{ p.amount | number: '1.2-2' }}</span>
+              </div>
+
+              @if (p.status === 'PENDING') {
+                <div class="d-flex flex-wrap align-items-center gap-2 mt-1">
+                  <span class="badge bg-warning-subtle text-warning-emphasis">Waiting for confirmation</span>
+                  @if (withdrawId() !== p.id) {
+                    <button type="button" class="btn btn-link btn-sm p-0" (click)="askWithdraw(p.id)">Withdraw</button>
+                  }
+                </div>
+                @if (withdrawId() === p.id) {
+                  <div class="confirm-box mt-2" role="group" aria-label="Withdraw payment">
+                    <p class="mb-2">Withdraw this payment? Use this if you entered it by mistake.</p>
+                    @if (withdrawError(); as message) {
+                      <div class="text-danger mb-2" role="alert">{{ message }}</div>
+                    }
+                    <div class="d-flex gap-2">
+                      <button type="button" class="btn btn-sm btn-danger" [disabled]="busy()" (click)="confirmWithdraw()">Yes, withdraw</button>
+                      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy()" (click)="cancelWithdraw()">Go back</button>
+                    </div>
+                  </div>
+                }
+              } @else if (p.status === 'VOIDED' && p.voidReason) {
+                <div class="text-secondary">{{ p.voidReason }}</div>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </div>
+}

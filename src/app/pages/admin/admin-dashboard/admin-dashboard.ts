@@ -5,10 +5,13 @@ import { AdminService } from '../../../core/admin.service';
 import { TRIP_STATUS_LABEL } from '../../../core/labels';
 import { Dashboard } from '../../../core/models/admin';
 import { OutstandingBalances } from '../outstanding-balances/outstanding-balances';
+// Aluth eka: PendingPayments import
+import { PendingPayments } from '../pending-payments/pending-payments';
 
 @Component({
   selector: 'app-admin-dashboard',
-  imports: [RouterLink, DatePipe, OutstandingBalances],
+  // Aluth eka: PendingPayments added to imports array
+  imports: [RouterLink, DatePipe, OutstandingBalances, PendingPayments],
   templateUrl: './admin-dashboard.html',
   styleUrl: './admin-dashboard.css',
 })

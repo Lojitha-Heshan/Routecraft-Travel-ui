@@ -173,33 +173,9 @@
     </div>
 
     <aside class="col-lg-5">
-      @if (payments(); as pay) {
-        <div class="card mb-3">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h2 class="h6 mb-0">Payments</h2>
-              <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ paymentStatus[pay.paymentStatus] }}</span>
-            </div>
-            <dl class="row mb-2 detail-list">
-              <dt class="col-6">Agreed total</dt>
-              <dd class="col-6 text-end">{{ pay.currency }} {{ pay.agreedTotal | number: '1.2-2' }}</dd>
-              <dt class="col-6">Paid</dt>
-              <dd class="col-6 text-end">{{ pay.currency }} {{ pay.totalPaid | number: '1.2-2' }}</dd>
-              <dt class="col-6">Outstanding</dt>
-              <dd class="col-6 text-end fw-semibold">{{ pay.currency }} {{ pay.outstanding | number: '1.2-2' }}</dd>
-            </dl>
-            @if (pay.payments.length > 0) {
-              <ul class="list-unstyled small mb-0 payment-list">
-                @for (p of pay.payments; track p.id) {
-                  <li [class.voided]="p.status === 'VOIDED'">
-                    <span>{{ p.paidAt | date: 'd MMM y' }}: {{ paymentType[p.paymentType] }} by {{ paymentMethod[p.method].toLowerCase() }}</span>
-                    <span>{{ pay.currency }} {{ p.amount | number: '1.2-2' }}@if (p.status === 'VOIDED') { (cancelled) }</span>
-                  </li>
-                }
-              </ul>
-            }
-          </div>
-        </div>
+      <!-- Aluth eka: PaymentsCard component -->
+      @if (showPayments()) {
+        <app-payments-card [bookingId]="b.id" [bookingStatus]="b.status" class="d-block mb-3" />
       }
 
       <div class="card">

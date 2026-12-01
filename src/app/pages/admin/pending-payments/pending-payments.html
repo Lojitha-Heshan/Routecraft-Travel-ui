@@ -1,0 +1,39 @@
+@if (items().length > 0) {
+  <h2 class="h5 mt-4 mb-3">Payments to verify</h2>
+  <div class="card">
+    <div class="card-body pb-0">
+      <p class="small text-secondary mb-2">Customers say they paid. Check the bank or the driver, then confirm or reject.</p>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+        <tr><th>Booking</th><th>Customer</th><th class="text-end">Amount</th><th>Paid</th><th></th></tr>
+        </thead>
+        <tbody>
+          @for (p of items(); track p.paymentId) {
+            <tr>
+              <td class="fw-semibold">{{ p.bookingReference }}</td>
+              <td>
+                {{ p.customerName }}
+                <span class="d-block small"><a [href]="'tel:' + p.customerPhone">{{ p.customerPhone }}</a></span>
+              </td>
+              <td class="text-end">
+                {{ p.currency }} {{ p.amount | number: '1.2-2' }}
+                <span class="d-block small text-secondary">owes {{ p.outstanding | number: '1.2-2' }}</span>
+              </td>
+              <td>
+                {{ p.paidAt | date: 'd MMM y' }}, {{ methodLabel[p.method].toLowerCase() }}
+                @if (p.referenceNo) {
+                  <span class="d-block small text-secondary">Ref {{ p.referenceNo }}</span>
+                }
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-primary" [routerLink]="['/admin/bookings', p.bookingId]">Review</a>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

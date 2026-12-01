@@ -23,7 +23,7 @@ export type ChargeType =
 
 export type PaymentType = 'DEPOSIT' | 'PARTIAL' | 'FINAL';
 export type PaymentMethod = 'CASH' | 'BANK_TRANSFER' | 'OTHER';
-export type PaymentStatus = 'COMPLETED' | 'VOIDED';
+export type PaymentStatus = 'PENDING' | 'COMPLETED' | 'VOIDED';
 export type PaymentSummaryStatus = 'UNPAID' | 'PARTIALLY_PAID' | 'PAID';
 
 export interface BookingRequestPayload {
@@ -92,6 +92,15 @@ export interface Payment {
   amount: number;
   paidAt: string;
   referenceNo: string | null;
+  voidReason: string | null;
+}
+
+export interface PaymentClaimPayload {
+  method: PaymentMethod;
+  amount: number;
+  paidAt: string;
+  referenceNo: string | null;
+  note: string | null;
 }
 
 export interface PaymentSummary {

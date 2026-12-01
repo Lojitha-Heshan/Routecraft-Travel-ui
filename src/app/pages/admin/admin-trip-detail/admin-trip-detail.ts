@@ -38,6 +38,10 @@ export class AdminTripDetail implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly notice = signal<string | null>(null);
 
+  protected readonly waitingClaims = computed(
+    () => this.payments()?.payments.filter((p) => p.status === 'PENDING').length ?? 0,
+  );
+
   protected readonly driverId = new FormControl<number | null>(null, [Validators.required]);
   protected readonly notes = new FormControl('', {
     nonNullable: true,

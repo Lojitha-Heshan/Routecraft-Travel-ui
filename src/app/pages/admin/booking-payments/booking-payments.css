@@ -7,3 +7,4 @@
 }
 .payment-list li { padding: 0.5rem 0; border-top: 1px solid var(--rc-border); }
 .voided { color: var(--rc-muted); text-decoration: line-through; }
+.notes { white-space: pre-line; overflow-wrap: anywhere; }

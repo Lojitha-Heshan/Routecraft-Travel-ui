@@ -149,6 +149,9 @@
                   <div class="alert alert-warning small">
                     {{ pay.currency }} {{ pay.outstanding | number: '1.2-2' }} of {{ pay.currency }} {{ pay.agreedTotal | number: '1.2-2' }} is still unpaid.
                     Record the payment first if the customer has paid, or complete the trip now and collect it later.
+                    @if (waitingClaims() > 0) {
+                      <br />The customer has reported {{ waitingClaims() }} payment(s) that wait for your confirmation.
+                    }
                     <a [routerLink]="['/admin/bookings', t.bookingId]">Open payments</a>
                   </div>
                   <div class="form-check mb-3">

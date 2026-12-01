@@ -20,6 +20,7 @@ import { AdminDrivers } from './pages/admin/admin-drivers/admin-drivers';
 import { AdminMaintenance } from './pages/admin/admin-maintenance/admin-maintenance';
 import { AdminReports } from './pages/admin/admin-reports/admin-reports';
 import { AdminVehicles } from './pages/admin/admin-vehicles/admin-vehicles';
+import { AdminPackages } from './pages/admin/admin-packages/admin-packages';
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -69,6 +70,7 @@ export const routes: Routes = [
       { path: 'drivers', component: AdminDrivers, title: 'Drivers | Routecraft Admin' },
       { path: 'maintenance', component: AdminMaintenance, title: 'Maintenance | Routecraft Admin' },
       { path: 'reports', component: AdminReports, title: 'Reports | Routecraft Admin' },
+      { path: 'packages', component: AdminPackages, title: 'Packages | Routecraft Admin' },
     ],
   },
   { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },

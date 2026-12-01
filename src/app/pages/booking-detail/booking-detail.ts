@@ -1,6 +1,6 @@
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -19,12 +19,13 @@ import {
 import { Booking, PaymentSummary, Quotation } from '../../core/models/booking';
 import { SITE } from '../../core/site-info';
 import { StatusBadge } from '../../shared/status-badge';
+import { PaymentsCard } from './payments-card/payments-card';
 
 type ActionMode = 'accept' | 'decline';
 
 @Component({
   selector: 'app-booking-detail',
-  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule, StatusBadge],
+  imports: [RouterLink, DatePipe, DecimalPipe, ReactiveFormsModule, StatusBadge, PaymentsCard],
   templateUrl: './booking-detail.html',
   styleUrl: './booking-detail.css',
 })
@@ -134,6 +135,12 @@ export class BookingDetail implements OnInit {
       },
     });
   }
+  protected readonly showPayments = computed(
+    () =>
+      ['QUOTATION_SENT', 'CONFIRMED', 'IN_PROGRESS', 'COMPLETED', 'CANCELLED'].includes(
+        this.booking()?.status ?? '',
+      ) && this.quotations().some((q) => q.status === 'ACCEPTED'),
+  );
 
   private load(showSpinner = true): void {
     if (showSpinner) {
@@ -147,7 +154,7 @@ export class BookingDetail implements OnInit {
         this.booking.set(booking);
         this.quotations.set(quotations);
         this.loading.set(false);
-        this.loadPayments(booking);
+
       },
       error: (err: HttpErrorResponse) => {
         if (err.status === 404) {

@@ -1,7 +1,14 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Booking, BookingRequestPayload, PaymentSummary, Quotation } from './models/booking';
+import {
+  Booking,
+  BookingRequestPayload,
+  Payment,
+  PaymentClaimPayload,
+  PaymentSummary,
+  Quotation,
+} from './models/booking';
 
 @Injectable({ providedIn: 'root' })
 export class BookingService {
@@ -36,5 +43,13 @@ export class BookingService {
 
   payments(bookingId: number): Observable<PaymentSummary> {
     return this.http.get<PaymentSummary>(`/api/v1/bookings/${bookingId}/payments`);
+  }
+
+  claimPayment(bookingId: number, payload: PaymentClaimPayload): Observable<Payment> {
+    return this.http.post<Payment>(`/api/v1/bookings/${bookingId}/payment-claims`, payload);
+  }
+
+  withdrawClaim(paymentId: number): Observable<Payment> {
+    return this.http.post<Payment>(`/api/v1/payments/${paymentId}/withdraw`, null);
   }
 }

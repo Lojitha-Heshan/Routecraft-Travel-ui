@@ -61,6 +61,13 @@ export class BookingPayments implements OnInit {
     validators: [Validators.required, Validators.maxLength(500)],
   });
 
+  protected readonly rejectId = signal<number | null>(null);
+  protected readonly claimError = signal<string | null>(null);
+  protected readonly rejectReason = new FormControl('', {
+    nonNullable: true,
+    validators: [Validators.required, Validators.maxLength(500)],
+  });
+
   protected readonly form = this.fb.group({
     paymentType: ['DEPOSIT' as PaymentType, [Validators.required]],
     method: ['CASH' as PaymentMethod, [Validators.required]],
@@ -211,6 +218,60 @@ export class BookingPayments implements OnInit {
       error: () => {
         this.failed.set(true);
         this.loading.set(false);
+      },
+    });
+  }
+  protected confirmClaim(id: number): void {
+    if (this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.claimError.set(null);
+    this.admin.confirmPayment(id).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.notice.set('Payment confirmed and added to the total.');
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.claimError.set(this.messages(err)[0]);
+      },
+    });
+  }
+
+  protected startReject(id: number): void {
+    this.rejectReason.reset('');
+    this.claimError.set(null);
+    this.rejectId.set(id);
+  }
+
+  protected cancelReject(): void {
+    this.rejectId.set(null);
+    this.claimError.set(null);
+  }
+
+  protected submitReject(): void {
+    const id = this.rejectId();
+    if (id === null || this.busy()) {
+      return;
+    }
+    if (this.rejectReason.invalid) {
+      this.rejectReason.markAsTouched();
+      return;
+    }
+    this.busy.set(true);
+    this.claimError.set(null);
+    this.admin.rejectPayment(id, this.rejectReason.value.trim()).subscribe({
+      next: () => {
+        this.busy.set(false);
+        this.rejectId.set(null);
+        this.notice.set('The payment was rejected. The customer can see the reason.');
+        this.load();
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.claimError.set(this.messages(err)[0]);
       },
     });
   }

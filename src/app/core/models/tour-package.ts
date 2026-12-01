@@ -12,3 +12,12 @@ export interface TourPackage {
   published: boolean;
   updatedAt: string;
 }
+export interface PackagePayload {
+  title: string;
+  description: string;
+  durationDays: number;
+  destinations: string[];
+  inclusions: string[];
+  exclusions: string[];
+  indicativePrice: number;
+}

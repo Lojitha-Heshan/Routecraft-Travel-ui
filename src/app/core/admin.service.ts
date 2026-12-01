@@ -16,8 +16,11 @@ import {
   TripStatus,
   Vehicle,
   Outstanding,
+  PendingPayment,
+
 } from './models/admin';
 import { Booking, BookingStatus, Quotation } from './models/booking';
+import { PackagePayload, TourPackage } from './models/tour-package';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -112,6 +115,38 @@ export class AdminService {
 
   voidPayment(paymentId: number, reason: string) {
     return this.http.patch(`/api/v1/payments/${paymentId}/void`, { reason });
+  }
+  // ---- payment claims ----
+  pendingPayments(): Observable<PendingPayment[]> {
+    return this.http.get<PendingPayment[]>('/api/v1/payments/pending');
+  }
+
+  confirmPayment(paymentId: number) {
+    return this.http.post(`/api/v1/payments/${paymentId}/confirm`, null);
+  }
+
+  rejectPayment(paymentId: number, reason: string) {
+    return this.http.post(`/api/v1/payments/${paymentId}/reject`, { reason });
+  }
+
+  // ---- tour packages ----
+  adminPackages(): Observable<TourPackage[]> {
+    return this.http.get<TourPackage[]>('/api/v1/admin/packages');
+  }
+
+  createPackage(payload: PackagePayload): Observable<TourPackage> {
+    return this.http.post<TourPackage>('/api/v1/admin/packages', payload);
+  }
+
+  updatePackage(id: number, payload: PackagePayload): Observable<TourPackage> {
+    return this.http.put<TourPackage>(`/api/v1/admin/packages/${id}`, payload);
+  }
+
+  setPackagePublished(id: number, published: boolean): Observable<TourPackage> {
+    return this.http.post<TourPackage>(
+      `/api/v1/admin/packages/${id}/${published ? 'publish' : 'unpublish'}`,
+      null,
+    );
   }
 }
 

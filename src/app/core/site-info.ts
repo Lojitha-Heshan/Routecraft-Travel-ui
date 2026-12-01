@@ -3,4 +3,6 @@ export const SITE = {
   phone: '+94 754722302',
   email: 'info@example.com',
   serviceArea: 'Island-wide, Sri Lanka',
+  paymentInstructions:
+    'Pay by bank transfer (details are sent to you when your booking is confirmed) or in cash to your driver. Then tell us below.',
 };
