@@ -25,6 +25,7 @@
   <p class="page-lead mt-2">
     {{ b.customerName }}, <a [href]="'tel:' + b.customerPhone">{{ b.customerPhone }}</a>.
     Requested {{ b.createdAt | date: 'd MMM y, h:mm a' }}.
+    <a routerLink="/admin/customers" [queryParams]="{ q: b.customerPhone }">Customer history</a>
   </p>
 
   <div class="row g-4 mt-1">

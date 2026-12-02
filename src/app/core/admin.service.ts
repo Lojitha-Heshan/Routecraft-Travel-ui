@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -17,9 +17,9 @@ import {
   Vehicle,
   Outstanding,
   PendingPayment,
-
 } from './models/admin';
 import { Booking, BookingStatus, Quotation } from './models/booking';
+import { CustomerDetail, CustomerSearch, Schedule } from './models/crm';
 import { PackagePayload, TourPackage } from './models/tour-package';
 
 @Injectable({ providedIn: 'root' })
@@ -105,6 +105,7 @@ export class AdminService {
   paymentSummary(bookingId: number): Observable<AdminPaymentSummary> {
     return this.http.get<AdminPaymentSummary>(`/api/v1/bookings/${bookingId}/payments`);
   }
+
   outstanding(): Observable<Outstanding> {
     return this.http.get<Outstanding>('/api/v1/payments/outstanding');
   }
@@ -116,6 +117,7 @@ export class AdminService {
   voidPayment(paymentId: number, reason: string) {
     return this.http.patch(`/api/v1/payments/${paymentId}/void`, { reason });
   }
+
   // ---- payment claims ----
   pendingPayments(): Observable<PendingPayment[]> {
     return this.http.get<PendingPayment[]>('/api/v1/payments/pending');
@@ -148,5 +150,22 @@ export class AdminService {
       null,
     );
   }
-}
 
+  // ---- customers and schedule ----
+  customers(term: string): Observable<CustomerSearch> {
+    let params = new HttpParams();
+    if (term) {
+      params = params.set('q', term);
+    }
+    return this.http.get<CustomerSearch>('/api/v1/admin/customers', { params });
+  }
+
+  customer(id: number): Observable<CustomerDetail> {
+    return this.http.get<CustomerDetail>(`/api/v1/admin/customers/${id}`);
+  }
+
+  schedule(from: string, to: string): Observable<Schedule> {
+    const params = new HttpParams().set('from', from).set('to', to);
+    return this.http.get<Schedule>('/api/v1/admin/schedule', { params });
+  }
+}

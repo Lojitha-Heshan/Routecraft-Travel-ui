@@ -21,6 +21,10 @@ import { AdminMaintenance } from './pages/admin/admin-maintenance/admin-maintena
 import { AdminReports } from './pages/admin/admin-reports/admin-reports';
 import { AdminVehicles } from './pages/admin/admin-vehicles/admin-vehicles';
 import { AdminPackages } from './pages/admin/admin-packages/admin-packages';
+import { AdminCustomerDetail } from './pages/admin/admin-customer-detail/admin-customer-detail';
+import { AdminCustomers } from './pages/admin/admin-customers/admin-customers';
+import { AdminSchedule } from './pages/admin/admin-schedule/admin-schedule';
+
 
 export const routes: Routes = [
   { path: '', component: Home, title: 'Routecraft Travel' },
@@ -71,6 +75,13 @@ export const routes: Routes = [
       { path: 'maintenance', component: AdminMaintenance, title: 'Maintenance | Routecraft Admin' },
       { path: 'reports', component: AdminReports, title: 'Reports | Routecraft Admin' },
       { path: 'packages', component: AdminPackages, title: 'Packages | Routecraft Admin' },
+      { path: 'customers', component: AdminCustomers, title: 'Customers | Routecraft Admin' },
+      {
+        path: 'customers/:id',
+        component: AdminCustomerDetail,
+        title: 'Customer | Routecraft Admin',
+      },
+      { path: 'schedule', component: AdminSchedule, title: 'Schedule | Routecraft Admin' },
     ],
   },
   { path: 'forbidden', component: Forbidden, title: 'No access | Routecraft Travel' },

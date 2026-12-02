@@ -44,3 +44,24 @@ export function lastMonthRange(): { from: string; to: string } {
     to: isoOf(new Date(now.getFullYear(), now.getMonth(), 0)),
   };
 }
+export function parseIso(iso: string): Date {
+  const [y, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(y, m - 1, d);
+}
+
+export function shiftIso(iso: string, days: number): string {
+  const d = parseIso(iso);
+  d.setDate(d.getDate() + days);
+  return isoOf(d);
+}
+
+/** Whole days from one date to another (the time of day is ignored). */
+export function diffDays(fromIso: string, toIso: string): number {
+  return Math.round((parseIso(toIso).getTime() - parseIso(fromIso).getTime()) / 86_400_000);
+}
+
+export function mondayOfIso(iso: string): string {
+  const d = parseIso(iso);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  return isoOf(d);
+}

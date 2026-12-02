@@ -1,0 +1,107 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3">
+  <div>
+    <h1 class="page-title">Schedule</h1>
+    <p class="page-lead mb-0">
+      Confirmed trips and maintenance, {{ windowStart() | date: 'd MMM' }} to {{ windowEnd() | date: 'd MMM y' }}.
+    </p>
+  </div>
+  <div class="d-flex flex-wrap align-items-end gap-2">
+    <button type="button" class="btn btn-outline-primary" (click)="shift(-7)" aria-label="Previous week">
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="btn btn-outline-primary" (click)="thisWeek()">This week</button>
+    <button type="button" class="btn btn-outline-primary" (click)="shift(7)" aria-label="Next week">
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+    <div>
+      <label for="startDate" class="form-label small mb-0">Start date</label>
+      <input #start id="startDate" type="date" class="form-control" [value]="windowStart()" (change)="goTo(start.value)" />
+    </div>
+  </div>
+</div>
+
+<ul class="legend list-inline small mt-3 mb-2">
+  <li class="list-inline-item"><span class="swatch bar-CONFIRMED"></span>Confirmed</li>
+  <li class="list-inline-item"><span class="swatch bar-IN_PROGRESS"></span>In progress</li>
+  <li class="list-inline-item"><span class="swatch bar-COMPLETED"></span>Completed</li>
+  <li class="list-inline-item"><span class="swatch bar-MAINTENANCE"></span>Maintenance</li>
+</ul>
+
+@if (loading()) {
+  <div class="card"><div class="card-body placeholder-glow" aria-busy="true">
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div></div>
+} @else if (failed()) {
+  <div class="empty-state">
+    <p class="mb-3">We could not load the schedule.</p>
+    <button type="button" class="btn btn-primary" (click)="load()">Try again</button>
+  </div>
+} @else if (rows().length === 0) {
+  <div class="empty-state">No vans yet. Add a van first.</div>
+} @else {
+  <div class="sched-scroll">
+    <div class="sched" [style.--days]="days">
+      <div class="sched-line">
+        <div class="sched-label small text-secondary">Van</div>
+        <div class="sched-days">
+          @for (d of dayList(); track d.iso) {
+            <div class="sched-day" [class.weekend]="d.weekend" [class.today]="d.today">
+              <span class="d-block">{{ d.weekday }}</span>
+              <span class="d-block fw-semibold">{{ d.dayNumber }}</span>
+              <span class="d-block month">{{ d.month }}</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      @for (row of rows(); track row.vehicle.vehicleId) {
+        <div class="sched-line sched-row">
+          <div class="sched-label">
+            <span class="fw-semibold d-block">{{ row.vehicle.registrationNo }}</span>
+            <span class="small text-secondary d-block">{{ row.vehicle.description }}, {{ row.vehicle.seats }} seats</span>
+            <span class="badge" [class]="vehicleBadge[row.status]">{{ vehicleStatus[row.status] }}</span>
+          </div>
+          <div class="sched-track" [style.--lanes]="row.lanes">
+            @for (d of dayList(); track d.iso; let i = $index) {
+              <div class="sched-cell" [class.weekend]="d.weekend" [class.today]="d.today"
+                   [style.grid-column]="i + 1"></div>
+            }
+            @for (p of row.placed; track $index) {
+              <a class="bar" [class]="p.css" [routerLink]="p.link"
+                 [style.grid-column]="p.colStart + ' / ' + p.colEnd" [style.grid-row]="p.lane"
+                 [attr.title]="p.text" [attr.aria-label]="p.text">{{ p.entry.label }}</a>
+            }
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+  <p class="small text-secondary mt-2">Each column is one day. Scroll sideways on a small screen. The list below has the exact times.</p>
+
+  <h2 class="h5 mt-4 mb-3">Entries in this period</h2>
+  @if (entries().length === 0) {
+    <div class="empty-state">Nothing is scheduled in this period.</div>
+  } @else {
+    <div class="card">
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead>
+          <tr><th>Van</th><th>What</th><th>From</th><th>To</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            @for (e of entries(); track $index) {
+              <tr>
+                <td class="fw-semibold">{{ e.van }}</td>
+                <td><a [routerLink]="e.link">{{ e.entry.label }}</a></td>
+                <td class="text-nowrap">{{ e.entry.start | date: 'EEE d MMM, h:mm a' }}</td>
+                <td class="text-nowrap">{{ e.entry.end | date: 'EEE d MMM, h:mm a' }}</td>
+                <td>{{ statusText(e.entry) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+}

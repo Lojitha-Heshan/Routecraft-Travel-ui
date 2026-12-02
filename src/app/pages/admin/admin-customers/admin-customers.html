@@ -1,0 +1,66 @@
+<h1 class="page-title">Customers</h1>
+<p class="page-lead">Find a customer by name, phone or email and open their booking history.</p>
+
+<div class="search-box mb-3">
+  <label for="customerSearch" class="visually-hidden">Search customers</label>
+  <input id="customerSearch" type="search" class="form-control" [formControl]="search"
+         placeholder="Name, phone or email" autocomplete="off" />
+</div>
+
+@if (loading()) {
+  <div class="card"><div class="card-body placeholder-glow" aria-busy="true">
+    <span class="placeholder col-12 mb-2 d-block"></span>
+    <span class="placeholder col-9 d-block"></span>
+  </div></div>
+} @else if (failed()) {
+  <div class="empty-state">
+    <p class="mb-3">We could not load the customers.</p>
+    <button type="button" class="btn btn-primary" (click)="retry()">Try again</button>
+  </div>
+} @else if (customers().length === 0) {
+  <div class="empty-state">
+    @if (search.value.trim()) {
+      No customer matches "{{ search.value.trim() }}".
+    } @else {
+      No customers yet.
+    }
+  </div>
+} @else {
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+        <tr><th>Customer</th><th>Contact</th><th class="text-end">Bookings</th><th>Last booking</th><th>Account</th></tr>
+        </thead>
+        <tbody>
+          @for (c of customers(); track c.id) {
+            <tr>
+              <td><a class="fw-semibold" [routerLink]="['/admin/customers', c.id]">{{ c.fullName }}</a></td>
+              <td>
+                {{ c.phone }}
+                <span class="d-block small text-secondary">{{ c.email }}</span>
+              </td>
+              <td class="text-end">{{ c.bookingCount }}</td>
+              <td class="text-nowrap">
+                @if (c.lastBookingAt) {
+                  {{ c.lastBookingAt | date: 'd MMM y' }}
+                } @else {
+                  <span class="text-secondary">None yet</span>
+                }
+              </td>
+              <td>
+                <span class="badge fw-semibold"
+                      [class]="c.active ? 'bg-success-subtle text-success-emphasis' : 'bg-secondary-subtle text-secondary-emphasis'">
+                  {{ c.active ? 'Active' : 'Disabled' }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+  @if (mayHaveMore()) {
+    <p class="small text-secondary mt-2">Showing the 100 newest matches. Type more of the name, phone or email to narrow it down.</p>
+  }
+}
