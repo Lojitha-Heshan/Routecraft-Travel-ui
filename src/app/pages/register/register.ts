@@ -106,16 +106,18 @@ export class Register {
   }
 
   private handleError(err: HttpErrorResponse): void {
+    const body = err.error as { message?: string; fieldErrors?: Record<string, string> } | null;
+
     if (err.status === 409) {
       this.errorMessage.set('An account with this email already exists. Try logging in instead.');
       return;
     }
-    const fieldErrors =
-      err.status === 400
-        ? (err.error?.fieldErrors as Record<string, string> | undefined)
-        : undefined;
-    if (fieldErrors) {
-      for (const [field, message] of Object.entries(fieldErrors)) {
+    if (err.status === 429 && body?.message) {
+      this.errorMessage.set(body.message);
+      return;
+    }
+    if (err.status === 400 && body?.fieldErrors) {
+      for (const [field, message] of Object.entries(body.fieldErrors)) {
         const control = this.form.get(field);
         if (control) {
           control.markAsTouched();
@@ -123,6 +125,10 @@ export class Register {
         }
       }
       this.errorMessage.set('Please correct the highlighted fields.');
+      return;
+    }
+    if (err.status === 400 && body?.message) {
+      this.errorMessage.set(body.message); // e.g. "Choose a less common password..."
       return;
     }
     this.errorMessage.set('Something went wrong. Please try again.');

@@ -3,6 +3,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AdminService } from '../../../core/admin.service';
+import { errorMessages } from '../../../core/http-errors';
 import { SERVICE_LABEL } from '../../../core/labels';
 import { CustomerDetail } from '../../../core/models/crm';
 import { StatusBadge } from '../../../shared/status-badge';
@@ -23,6 +24,10 @@ export class AdminCustomerDetail implements OnInit {
   protected readonly notFound = signal(false);
   protected readonly failed = signal(false);
 
+  protected readonly confirming = signal(false);
+  protected readonly busy = signal(false);
+  protected readonly actionError = signal<string | null>(null);
+
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     if (!Number.isInteger(id) || id < 1) {
@@ -42,6 +47,35 @@ export class AdminCustomerDetail implements OnInit {
           this.failed.set(true);
         }
         this.loading.set(false);
+      },
+    });
+  }
+
+  protected ask(): void {
+    this.actionError.set(null);
+    this.confirming.set(true);
+  }
+
+  protected cancel(): void {
+    this.confirming.set(false);
+    this.actionError.set(null);
+  }
+
+  protected confirm(): void {
+    const c = this.customer();
+    if (!c || this.busy()) {
+      return;
+    }
+    this.busy.set(true);
+    this.admin.setCustomerActive(c.id, !c.active).subscribe({
+      next: (updated) => {
+        this.busy.set(false);
+        this.confirming.set(false);
+        this.customer.set(updated);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.busy.set(false);
+        this.actionError.set(errorMessages(err)[0]);
       },
     });
   }

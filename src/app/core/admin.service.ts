@@ -168,4 +168,7 @@ export class AdminService {
     const params = new HttpParams().set('from', from).set('to', to);
     return this.http.get<Schedule>('/api/v1/admin/schedule', { params });
   }
+  setCustomerActive(id: number, active: boolean): Observable<CustomerDetail> {
+    return this.http.patch<CustomerDetail>(`/api/v1/admin/customers/${id}/active`, { active });
+  }
 }

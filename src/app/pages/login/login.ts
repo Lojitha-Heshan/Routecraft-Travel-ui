@@ -44,11 +44,14 @@ export class Login {
       },
       error: (err: HttpErrorResponse) => {
         this.submitting.set(false);
-        this.errorMessage.set(
-          err.status === 401
-            ? 'Invalid email or password.'
-            : 'Something went wrong. Please try again.',
-        );
+        const message = (err.error as { message?: string } | null)?.message;
+        if (err.status === 401) {
+          this.errorMessage.set('Invalid email or password.');
+        } else if (err.status === 429 && message) {
+          this.errorMessage.set(message);
+        } else {
+          this.errorMessage.set('Something went wrong. Please try again.');
+        }
       },
     });
   }

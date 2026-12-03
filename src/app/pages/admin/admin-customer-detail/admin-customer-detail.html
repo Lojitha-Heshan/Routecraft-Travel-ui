@@ -36,6 +36,35 @@
     </div>
   </div>
 
+  <div class="card mt-3">
+    <div class="card-body">
+      <h2 class="h6">Account</h2>
+      <p class="small text-secondary mb-2">
+        @if (c.active) {
+          A disabled customer is signed out straight away and cannot log in. Their bookings stay on record.
+        } @else {
+          This account is disabled. The customer cannot log in.
+        }
+      </p>
+      @if (!confirming()) {
+        <button type="button" class="btn btn-sm" [class]="c.active ? 'btn-outline-danger' : 'btn-outline-primary'" (click)="ask()">
+          {{ c.active ? 'Disable account' : 'Enable account' }}
+        </button>
+      } @else {
+        <div class="confirm-box" role="group" aria-label="Confirm">
+          <p class="mb-2">{{ c.active ? 'Disable' : 'Enable' }} the account of {{ c.fullName }}?</p>
+          @if (actionError(); as message) {
+            <div class="text-danger small mb-2" role="alert">{{ message }}</div>
+          }
+          <div class="d-flex gap-2">
+            <button type="button" class="btn btn-sm" [class]="c.active ? 'btn-danger' : 'btn-primary'" [disabled]="busy()" (click)="confirm()">Yes</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="busy()" (click)="cancel()">Go back</button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
   <h2 class="h5 mt-4 mb-3">Booking history</h2>
   @if (c.bookings.length === 0) {
     <div class="empty-state">This customer has not made a request yet.</div>
