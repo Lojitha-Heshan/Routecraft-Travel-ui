@@ -69,4 +69,12 @@ describe('App shell', () => {
 
     expect(el.textContent).toContain('We cannot reach the server');
   });
+
+  it('tells the visitor the demo server is waking up when a request is slow', () => {
+    const { fixture, el } = render();
+    expect(el.textContent).not.toContain('Waking up the demo server');
+    TestBed.inject(ConnectivityService).markSlow();
+    fixture.detectChanges();
+    expect(el.textContent).toContain('Waking up the demo server');
+  });
 });
