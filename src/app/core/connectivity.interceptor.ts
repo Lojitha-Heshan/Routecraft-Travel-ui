@@ -5,14 +5,24 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { catchError, tap, throwError } from 'rxjs';
-import { ConnectivityService } from './connectivity.service';
+import { catchError, finalize, tap, throwError } from 'rxjs';
+import { ConnectivityService, SLOW_AFTER_MS } from './connectivity.service';
 
 const UNREACHABLE = [0, 502, 503, 504];
 
 export const connectivityInterceptor: HttpInterceptorFn = (req, next) => {
   const connectivity = inject(ConnectivityService);
+  const slowAfter = inject(SLOW_AFTER_MS);
   const isApi = req.url.startsWith('/api/');
+  let slowTimer: ReturnType<typeof setTimeout> | undefined;
+  let markedSlow = false;
+
+  if (isApi) {
+    slowTimer = setTimeout(() => {
+      markedSlow = true;
+      connectivity.markSlow();
+    }, slowAfter);
+  }
 
   return next(req).pipe(
     tap((event: HttpEvent<unknown>) => {
@@ -26,6 +36,14 @@ export const connectivityInterceptor: HttpInterceptorFn = (req, next) => {
         connectivity.serverUnreachable.set(UNREACHABLE.includes(error.status));
       }
       return throwError(() => error);
+    }),
+    finalize(() => {
+      if (slowTimer) {
+        clearTimeout(slowTimer);
+      }
+      if (markedSlow) {
+        connectivity.markFinished();
+      }
     }),
   );
 };

@@ -59,9 +59,15 @@
     </div>
   </div>
 </nav>
+
 @if (connectivity.serverUnreachable()) {
   <div class="alert alert-warning rounded-0 mb-0 text-center" role="status">
     We cannot reach the server right now. Please check your connection and try again.
+  </div>
+}
+@if (connectivity.slowResponse() && !connectivity.serverUnreachable()) {
+  <div class="alert alert-info rounded-0 mb-0 text-center" role="status">
+    Waking up the demo server. The first request can take up to a minute.
   </div>
 }
 
