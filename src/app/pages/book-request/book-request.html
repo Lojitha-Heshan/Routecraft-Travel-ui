@@ -52,8 +52,9 @@
           <div class="col-12">
             <label for="pickupLocation" class="form-label">Pickup location</label>
             <input id="pickupLocation" type="text" class="form-control" formControlName="pickupLocation"
-                   maxlength="200" autocomplete="street-address" placeholder="Hotel, address or airport"
+                   maxlength="200" autocomplete="street-address" placeholder="e.g. Polonnaruwa, Sigiriya hotel, or BIA Airport"
                    [class.is-invalid]="fieldError('pickupLocation')" />
+            <div class="form-text">Our fleet is based in Polonnaruwa; pickups available island-wide.</div>
             <div class="invalid-feedback">{{ fieldError('pickupLocation') }}</div>
           </div>
         </div>
