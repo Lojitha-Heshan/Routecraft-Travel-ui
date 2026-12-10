@@ -5,7 +5,7 @@
 
 A full-stack fleet, booking, and tour operations platform built for a **Polonnaruwa-based family van hire business** serving local and international travelers across Sri Lanka.
 
-[🌐 Live Application](https://routecraft-travel-ui.vercel.app/) • [📖 Overview](#-overview--business-impact) • [✨ Features](#-key-features) • [🏗️ Architecture](#️-system--cloud-architecture) • [🧠 Engineering](#-engineering-highlights) • [🚀 Setup](#-local-development-setup)
+[🌐 Live Application](https://routecraft-travel-ui.vercel.app/) • [📖 Overview](#overview--business-impact) • [✨ Features](#key-features) • [🏗️ Architecture](#system--cloud-architecture) • [🧠 Engineering](#engineering-highlights) • [🚀 Setup](#local-development-setup)
 
 <p>
   <a href="https://routecraft-travel-ui.vercel.app/"><img src="https://img.shields.io/badge/Status-Live_in_Production-16A34A?style=for-the-badge" alt="Live in Production"></a>
@@ -79,11 +79,11 @@ flowchart LR
 
 ## 🧠 Engineering Highlights
 
-* **Role-Based Access Control (RBAC) & JWT Lifecycle:** Built dedicated Angular route guards and HTTP interceptors to attach Bearer tokens automatically, handle unauthorized session expirations cleanly, and isolate public, customer, and admin views.
-* **Serverless Cold-Start Resilience:** Implemented graceful connection-state banners in the UI to keep users informed during serverless container wake-up windows without breaking form submissions.
-* **Distributed SQL Compatibility:** Resolved Hibernate 7 locking dialect behavior (`FOR UPDATE OF` alias syntax) to ensure reliable transaction execution against TiDB Cloud's distributed MySQL engine.
-* **Zero-Secret CI/CD Pipelines:** Configured GitHub Actions workflows with OIDC/Managed Identity authentication to build and push container images to Azure without storing long-lived cloud secrets in source control.
-* **SPA Social Preview Optimization:** Configured static Open Graph (`og:*`) and Twitter Card metadata in `index.html` alongside a `1200×630` preview banner so shared links render rich preview cards on LinkedIn and WhatsApp.
+- **Role-Based Access Control (RBAC) & JWT Lifecycle:** Built dedicated Angular route guards and HTTP interceptors to attach Bearer tokens automatically, handle unauthorized session expirations cleanly, and isolate public, customer, and admin views.
+- **Serverless Cold-Start Resilience:** Implemented graceful connection-state banners in the UI to keep users informed during serverless container wake-up windows without breaking form submissions.
+- **Distributed SQL Compatibility:** Resolved Hibernate 7 locking dialect behavior (`FOR UPDATE OF` alias syntax) to ensure reliable transaction execution against TiDB Cloud's distributed MySQL engine.
+- **Zero-Secret CI/CD Pipelines:** Configured GitHub Actions workflows with OIDC/Managed Identity authentication to build and push container images to Azure without storing long-lived cloud secrets in source control.
+- **SPA Social Preview Optimization:** Configured static Open Graph (`og:*`) and Twitter Card metadata in `index.html` alongside a `1200×630` preview banner so shared links render rich preview cards on LinkedIn and WhatsApp.
 
 ---
 
@@ -112,9 +112,9 @@ routecraft-travel-ui/
 ## 🚀 Local Development Setup
 
 ### Prerequisites
-* **Node.js** (v20 LTS or higher) & **npm**
-* **Angular CLI** (`npm install -g @angular/cli`)
-* **Git**
+- **Node.js** (v20 LTS or higher) & **npm**
+- **Angular CLI** (`npm install -g @angular/cli`)
+- **Git**
 
 ### Running & Testing Locally
 
@@ -129,13 +129,16 @@ routecraft-travel-ui/
    npm install
    ```
 
-3. **Start the development server:**
+3. **Configure API endpoint (optional):**
+   Update `src/environments/environment.ts` if pointing to a local Spring Boot backend (`http://localhost:8080`) instead of the hosted API.
+
+4. **Start the development server:**
    ```bash
    ng serve
    ```
    Open **`http://localhost:4200/`** in your browser.
 
-4. **Run unit tests (Vitest) & production build:**
+5. **Run unit tests (Vitest) & production build:**
    ```bash
    ng test
    ng build
@@ -158,6 +161,8 @@ routecraft-travel-ui/
 **Lojitha Heshan De Silva**  
 B.Sc. (Hons) in Information Technology — Sri Lanka Institute of Information Technology (SLIIT)  
 Full-Stack Software Engineering | Cloud Computing (Azure & AWS) | DevOps & CI/CD
+
+[GitHub](https://github.com/Lojitha-Heshan) • [Live Platform](https://routecraft-travel-ui.vercel.app/)
 
 <div align="center">
 
