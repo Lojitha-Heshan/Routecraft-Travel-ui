@@ -3,6 +3,9 @@
 
 <div class="row g-4 mt-1">
   <div class="col-lg-8">
+    <!-- Preview mode notice banner displayed when bookingsPaused is enabled -->
+    <app-booking-paused-banner />
+
     @if (packageNotice(); as notice) {
       <div class="alert alert-warning" role="status">{{ notice }}</div>
     }
@@ -111,11 +114,12 @@
         </div>
       </fieldset>
 
-      <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting()">
+      <!-- Submit button: disabled while submitting or when bookingsPaused is true -->
+      <button type="submit" class="btn btn-primary btn-lg" [disabled]="submitting() || bookingsPaused">
         @if (submitting()) {
           <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
         }
-        Send request
+        {{ bookingsPaused ? 'Bookings temporarily paused' : 'Send request' }}
       </button>
     </form>
   </div>

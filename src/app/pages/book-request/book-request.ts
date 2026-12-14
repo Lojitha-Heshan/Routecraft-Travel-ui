@@ -7,13 +7,17 @@ import {
   ValidatorFn,
   Validators,
 } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { BookingService } from '../../core/booking.service';
 import { toLocalInput, withSeconds } from '../../core/date-utils';
 import { SERVICE_TYPES } from '../../core/labels';
 import { BookingRequestPayload, ServiceType } from '../../core/models/booking';
 import { TourPackage } from '../../core/models/tour-package';
 import { TourPackageService } from '../../core/tour-package.service';
+
+// Added for preview mode feature toggle banner
+import { environment } from '../../../environments/environment';
+import { BookingPausedBanner } from '../../shared/booking-paused-banner';
 
 const MAX_STOPS = 10;
 
@@ -46,7 +50,8 @@ type FieldName =
 
 @Component({
   selector: 'app-book-request',
-  imports: [ReactiveFormsModule, RouterLink, DecimalPipe],
+  // Added BookingPausedBanner to standalone component imports
+  imports: [ReactiveFormsModule, DecimalPipe, BookingPausedBanner],
   templateUrl: './book-request.html',
   styleUrl: './book-request.css',
 })
@@ -56,6 +61,9 @@ export class BookRequest implements OnInit {
   private readonly packageApi = inject(TourPackageService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+
+  // Feature flag to pause online booking submissions during platform updates / preview mode
+  protected readonly bookingsPaused = environment.bookingsPaused;
 
   protected readonly serviceTypes = SERVICE_TYPES;
   protected readonly maxStops = MAX_STOPS;
@@ -141,7 +149,8 @@ export class BookRequest implements OnInit {
   }
 
   protected submit(): void {
-    if (this.submitting()) {
+    // Guard against submission when online bookings are temporarily paused
+    if (this.bookingsPaused || this.submitting()) {
       return;
     }
     this.errors.set([]);
@@ -185,6 +194,9 @@ export class BookRequest implements OnInit {
       this.errors.set([body.message]);
     } else if (err.status === 403) {
       this.errors.set(['Only customer accounts can send booking requests.']);
+    } else if (err.status === 503 && body?.message) {
+      // Display backend maintenance/paused message if API returns 503 Service Unavailable
+      this.errors.set([body.message]);
     } else {
       this.errors.set(['Something went wrong. Please try again.']);
     }
